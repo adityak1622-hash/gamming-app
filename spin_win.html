@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>1GO PLUS - Spin Win</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .neo-glow-lime {
+            box-shadow: 0 0 15px rgba(120, 255, 50, 0.4), inset 0 0 5px rgba(120, 255, 50, 0.2);
+        }
+        
+        .neo-glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 221, 221, 0.4), inset 0 0 5px rgba(0, 221, 221, 0.2);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .wheel-svg {
+            filter: drop-shadow(0 0 10px rgba(0, 221, 221, 0.3));
+        }
+
+        .ticker-wrap {
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .animate-scroll {
+            animation: scroll 15s linear infinite;
+        }
+
+        .bet-button {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bet-button:active {
+            transform: scale(0.95);
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1a2215;
+            color: #78ff32;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #5ce201;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 100px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+            transition: visibility 0s, opacity 0.5s linear;
+            opacity: 0;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant shadow-[0_0_10px_rgba(92,226,1,0.2)] flex items-center justify-between px-margin-mobile h-16">
+<div class="flex items-center gap-3">
+<a href="/lobby" class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden flex items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined text-on-surface text-[20px]">arrow_back</span>
+</a>
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary-fixed italic tracking-tighter">1GO PLUS</span>
+</div>
+<a href="/wallet" class="flex items-center gap-sm cursor-pointer active:scale-95 transition-all">
+<div class="bg-surface-container-low border border-outline-variant px-sm py-1 rounded-full flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary-fixed text-sm" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span class="text-label-md font-label-md text-primary-fixed" id="header-balance">₹{{ "{:,.2f}".format(user.balance) }}</span>
+</div>
+</a>
+</header>
+<!-- Main Content -->
+<main class="flex-1 mt-16 mb-20 flex flex-col items-center px-margin-mobile py-lg gap-lg relative">
+<!-- Prize Display -->
+<div class="z-10 text-center space-y-xs">
+<p class="font-label-sm text-label-sm text-secondary-fixed-dim uppercase tracking-[0.2em] opacity-80">Current Jackpot</p>
+<h1 class="font-display-lg text-display-lg text-primary-fixed drop-shadow-[0_0_10px_rgba(126,255,61,0.5)]">₹17,77,000</h1>
+<p class="font-headline-md text-headline-md text-secondary italic">SPIN TO WIN BIG!</p>
+</div>
+<!-- Interactive Spinning Wheel -->
+<div class="z-10 relative mt-sm">
+<!-- Indicator -->
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 z-20">
+<span class="material-symbols-outlined text-primary-fixed text-4xl drop-shadow-[0_0_8px_#7eff3d]" style="font-variation-settings: 'FILL' 1;">arrow_drop_down</span>
+</div>
+<div class="wheel-container rounded-full border-4 border-outline-variant/30 neo-glow-cyan flex items-center justify-center bg-[#0a1107]" id="wheel">
+<div class="absolute inset-0 rounded-full border-2 border-secondary-fixed-dim/20 scale-105"></div>
+<!-- Wheel Graphic Representation -->
+<svg class="wheel-svg w-full h-full rotate-[15deg]" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="transparent" r="48" stroke="#3e4a36" stroke-width="0.5"></circle>
+<!-- Slices -->
+<g id="wheel-slices">
+<path d="M50,50 L50,2 A48,48 0 0,1 74,8.5 Z" fill="#00dddd" opacity="0.2" stroke="#00dddd" stroke-width="0.5"></path>
+<path d="M50,50 L74,8.5 A48,48 0 0,1 91.5,26 Z" fill="#5ce201" opacity="0.4" stroke="#5ce201" stroke-width="0.5"></path>
+<path d="M50,50 L91.5,26 A48,48 0 0,1 98,50 Z" fill="#00dddd" opacity="0.2" stroke="#00dddd" stroke-width="0.5"></path>
+<path d="M50,50 L98,50 A48,48 0 0,1 91.5,74 Z" fill="#1a2215" stroke="#3e4a36" stroke-width="0.5"></path>
+<path d="M50,50 L91.5,74 A48,48 0 0,1 74,91.5 Z" fill="#5ce201" opacity="0.4" stroke="#5ce201" stroke-width="0.5"></path>
+<path d="M50,50 L74,91.5 A48,48 0 0,1 50,98 Z" fill="#1a2215" stroke="#3e4a36" stroke-width="0.5"></path>
+<path d="M50,50 L50,98 A48,48 0 0,1 26,91.5 Z" fill="#00dddd" opacity="0.2" stroke="#00dddd" stroke-width="0.5"></path>
+<path d="M50,50 L26,91.5 A48,48 0 0,1 8.5,74 Z" fill="#1a2215" stroke="#3e4a36" stroke-width="0.5"></path>
+<path d="M50,50 L8.5,74 A48,48 0 0,1 2,50 Z" fill="#5ce201" opacity="0.4" stroke="#5ce201" stroke-width="0.5"></path>
+<path d="M50,50 L2,50 A48,48 0 0,1 8.5,26 Z" fill="#1a2215" stroke="#3e4a36" stroke-width="0.5"></path>
+<path d="M50,50 L8.5,26 A48,48 0 0,1 26,8.5 Z" fill="#00dddd" opacity="0.2" stroke="#00dddd" stroke-width="0.5"></path>
+<path d="M50,50 L26,8.5 A48,48 0 0,1 50,2 Z" fill="#1a2215" stroke="#3e4a36" stroke-width="0.5"></path>
+</g>
+<circle cx="50" cy="50" fill="#0e1509" r="14" stroke="#5ce201" stroke-width="2" class="neo-glow-lime"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="text-center">
+<span class="font-headline-md text-headline-md text-primary-fixed block leading-none">SPIN</span>
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim block mt-1">WIN</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Spin Button -->
+<div class="z-10 w-full px-lg">
+<button class="w-full h-16 bg-primary-container text-on-primary font-headline-md text-headline-md rounded-xl neo-glow-lime active:scale-95 transition-all flex items-center justify-center gap-sm tracking-widest uppercase italic" id="spin-btn">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+                SPIN!
+            </button>
+</div>
+<!-- Bet Controls -->
+<div class="z-10 w-full bg-surface-container-low rounded-2xl p-md border border-outline-variant/50 backdrop-blur-md">
+<div class="flex items-center justify-between mb-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Bet Amount</span>
+<span class="font-label-md text-label-md text-secondary-fixed-dim" id="bet-display">₹10.00</span>
+</div>
+<div class="flex items-center gap-sm mb-md">
+<button onclick="changeBet(-10)" class="bet-button w-12 h-12 rounded-lg bg-surface-container-highest border border-outline-variant flex items-center justify-center text-secondary hover:bg-outline-variant/20">
+<span class="material-symbols-outlined">remove</span>
+</button>
+<div class="flex-1 h-12 bg-background rounded-lg border border-outline flex items-center justify-center font-headline-md text-headline-md text-primary-fixed" id="bet-value">
+                    ₹10.00
+                </div>
+<button onclick="changeBet(10)" class="bet-button w-12 h-12 rounded-lg bg-surface-container-highest border border-outline-variant flex items-center justify-center text-secondary hover:bg-outline-variant/20">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+<div class="grid grid-cols-4 gap-xs">
+<button onclick="setBet(10)" class="h-10 rounded bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant hover:text-primary-fixed hover:border-primary-fixed transition-colors">MIN</button>
+<button onclick="multiplyBet(0.5)" class="h-10 rounded bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant hover:text-primary-fixed hover:border-primary-fixed transition-colors">1/2</button>
+<button onclick="multiplyBet(2)" class="h-10 rounded bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant hover:text-primary-fixed hover:border-primary-fixed transition-colors">2X</button>
+<button onclick="setBet(500)" class="h-10 rounded bg-surface-container-high border border-outline-variant text-label-sm font-label-sm text-on-surface-variant hover:text-primary-fixed hover:border-primary-fixed transition-colors">MAX</button>
+</div>
+</div>
+<!-- Recent Winners History -->
+<div class="z-10 w-full">
+<div class="flex items-center gap-xs mb-xs px-base">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-fixed-dim opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary-fixed-dim"></span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Live Winners</span>
+</div>
+<div class="ticker-wrap w-full bg-surface-container-lowest/50 py-sm overflow-hidden border-y border-outline-variant/20">
+<div class="flex gap-lg animate-scroll whitespace-nowrap" id="winners-feed">
+<span class="font-label-md text-label-md text-primary-fixed"><span class="text-on-surface-variant">Player_82:</span> Won ₹500</span>
+<span class="font-label-md text-label-md text-secondary-fixed-dim"><span class="text-on-surface-variant">ViperX:</span> Won ₹1,250</span>
+<span class="font-label-md text-label-md text-primary-fixed"><span class="text-on-surface-variant">NeonKnight:</span> Won ₹250</span>
+<span class="font-label-md text-label-md text-secondary-fixed-dim"><span class="text-on-surface-variant">GamerPro:</span> Won ₹750</span>
+<span class="font-label-md text-label-md text-primary-fixed"><span class="text-on-surface-variant">Z_Zone:</span> Won ₹10,000!!</span>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-t border-outline-variant/30 shadow-[0_-4px_12px_rgba(0,221,221,0.15)] flex justify-around items-center px-4 py-3 pb-safe z-50 rounded-t-full">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-150" href="/lobby">
+<span class="material-symbols-outlined text-2xl">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary-fixed-dim font-bold drop-shadow-[0_0_5px_#00dddd] active:scale-90 duration-150" href="/game/spinwin">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-150" href="/wallet">
+<span class="material-symbols-outlined text-2xl">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-90 duration-150" href="/profile">
+<span class="material-symbols-outlined text-2xl">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+
+<!-- Custom Toast Alert -->
+<div id="toast" class="toast">Action Complete!</div>
+
+<script>
+        // Game options mapping (12 slices, 30 deg each)
+        const rewards = [
+            { multiplier: 0, label: "₹0" },       // index 0
+            { multiplier: 1.5, label: "1.5x" },   // index 1
+            { multiplier: 0, label: "₹0" },       // index 2
+            { multiplier: 2, label: "2.0x" },     // index 3
+            { multiplier: 0, label: "₹0" },       // index 4
+            { multiplier: 5, label: "5.0x" },     // index 5
+            { multiplier: 0, label: "₹0" },       // index 6
+            { multiplier: 1.5, label: "1.5x" },   // index 7
+            { multiplier: 0, label: "₹0" },       // index 8
+            { multiplier: 10, label: "10x" },     // index 9
+            { multiplier: 0, label: "₹0" },       // index 10
+            { multiplier: 100, label: "100x JACKPOT" } // index 11
+        ];
+
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const betValueEl = document.getElementById('bet-value');
+        const betDisplayEl = document.getElementById('bet-display');
+        const headerBalance = document.getElementById('header-balance');
+        
+        let betAmount = 10.00;
+        let currentRotation = 0;
+
+        function changeBet(amt) {
+            if (spinBtn.disabled) return;
+            betAmount = Math.max(10, betAmount + amt);
+            updateBetDisplay();
+        }
+
+        function multiplyBet(factor) {
+            if (spinBtn.disabled) return;
+            betAmount = Math.max(10, Math.round(betAmount * factor));
+            updateBetDisplay();
+        }
+
+        function setBet(amt) {
+            if (spinBtn.disabled) return;
+            betAmount = amt;
+            updateBetDisplay();
+        }
+
+        function updateBetDisplay() {
+            betValueEl.innerText = '₹' + betAmount.toFixed(2);
+            betDisplayEl.innerText = '₹' + betAmount.toFixed(2);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(() => { 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        spinBtn.addEventListener('click', () => {
+            if (spinBtn.disabled) return;
+            
+            // Call bet API
+            fetch('/api/game/spinwin/bet', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ bet_amount: betAmount })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Update header balance immediately
+                    headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                    
+                    // Disable interface
+                    spinBtn.disabled = true;
+                    spinBtn.classList.remove('neo-glow-lime');
+                    spinBtn.classList.add('opacity-50');
+                    
+                    // Choose landing index
+                    const randIndex = selectLandingIndex();
+                    const choice = rewards[randIndex];
+                    
+                    // Rotate wheel. Base rotation (5 full spins) + align slice to top indicator
+                    // Arrow indicator is at top (270 degrees on a clock face)
+                    // The slice SVG starts drawing paths offset by 15deg
+                    const sliceAngle = randIndex * 30; 
+                    // Calculate exact rotation:
+                    const targetAngle = 1800 + (360 - sliceAngle) - 15;
+                    currentRotation += targetAngle;
+                    
+                    wheel.style.transform = `rotate(${currentRotation}deg)`;
+                    
+                    // Haptic spin trigger
+                    if (window.navigator.vibrate) window.navigator.vibrate([10, 50, 10]);
+
+                    setTimeout(() => {
+                        // Call win API to award winnings
+                        const winPayout = betAmount * choice.multiplier;
+                        
+                        fetch('/api/game/spinwin/win', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ payout: winPayout, multiplier: choice.multiplier })
+                        })
+                        .then(r => r.json())
+                        .then(rdata => {
+                            if (rdata.success) {
+                                headerBalance.innerText = '₹' + rdata.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                                
+                                if (choice.multiplier > 0) {
+                                    showToast(`You won ₹${winPayout.toFixed(2)} (${choice.label})! 🎉`);
+                                } else {
+                                    showToast("Landed on ₹0. Better luck next time!");
+                                }
+                            }
+                            
+                            // Re-enable
+                            spinBtn.disabled = false;
+                            spinBtn.classList.add('neo-glow-lime');
+                            spinBtn.classList.remove('opacity-50');
+                        });
+                    }, 4000);
+                } else {
+                    showToast(data.error || 'Failed to spin');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Connection error");
+            });
+        });
+
+        // Helper to select random slice based on simple probability weightings
+        function selectLandingIndex() {
+            // Weights: higher chance for 0 (loss), lower for jackpot
+            // indices: 0=Loss, 1=1.5x, 2=Loss, 3=2x, 4=Loss, 5=5x, 6=Loss, 7=1.5x, 8=Loss, 9=10x, 10=Loss, 11=100x
+            const weights = [35, 18, 30, 12, 25, 6, 20, 18, 15, 4, 10, 1]; // sum = 194
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+            let random = Math.floor(Math.random() * totalWeight);
+            
+            for (let i = 0; i < weights.length; i++) {
+                random -= weights[i];
+                if (random < 0) return i;
+            }
+            return 0;
+        }
+
+        // Live winners updates
+        setInterval(() => {
+            if (Math.random() > 0.4) {
+                const names = ['ViperX', 'LuckyJet', 'AceStacker', 'NeonGamer', 'StarSpinner', 'WheelMaster'];
+                const randName = names[Math.floor(Math.random() * names.length)];
+                const payout = [100, 250, 500, 1250, 5000][Math.floor(Math.random() * 5)];
+                const feed = document.getElementById('winners-feed');
+                if (feed) {
+                    const item = document.createElement('span');
+                    item.className = 'font-label-md text-label-md text-primary-fixed';
+                    item.innerHTML = `<span class="text-on-surface-variant">${randName}:</span> Won ₹${payout}`;
+                    feed.appendChild(item);
+                    if (feed.children.length > 8) feed.removeChild(feed.firstChild);
+                }
+            }
+        }, 6000);
+    </script>
+</body></html>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>1GO PLUS - Dice Game</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .neon-glow-lime {
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 251, 251, 0.3);
+        }
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        body {
+            overscroll-behavior-y: contain;
+            background-color: #0e1509;
+        }
+        .roll-display {
+            text-shadow: 0 0 20px rgba(92, 226, 1, 0.6);
+        }
+        /* Custom range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 9999px;
+            background: #161e11;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #78ff32;
+            cursor: pointer;
+            box-shadow: 0 0 10px #78ff32;
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1a2215;
+            color: #78ff32;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #5ce201;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 100px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+            transition: visibility 0s, opacity 0.5s linear;
+            opacity: 0;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#2f3729",
+                      "surface-container-low": "#161e11",
+                      "inverse-surface": "#dce6d1",
+                      "tertiary-container": "#f5d8ff",
+                      "outline": "#87957c",
+                      "tertiary-fixed-dim": "#e7b4ff",
+                      "on-surface-variant": "#bdcbb0",
+                      "secondary": "#ffffff",
+                      "on-secondary-container": "#007070",
+                      "on-error-container": "#ffdad6",
+                      "secondary-fixed": "#00fbfb",
+                      "on-tertiary-container": "#952ecc",
+                      "on-surface": "#dce6d1",
+                      "on-primary": "#113800",
+                      "primary-fixed-dim": "#5ce201",
+                      "outline-variant": "#3e4a36",
+                      "on-error": "#690005",
+                      "on-tertiary-fixed-variant": "#7100a5",
+                      "inverse-primary": "#286c00",
+                      "on-primary-fixed": "#072100",
+                      "tertiary-fixed": "#f6d9ff",
+                      "error-container": "#93000a",
+                      "surface-tint": "#5ce201",
+                      "primary-fixed": "#7eff3d",
+                      "surface-variant": "#2f3729",
+                      "primary-container": "#78ff32",
+                      "surface-container": "#1a2215",
+                      "on-secondary-fixed-variant": "#004f4f",
+                      "surface-bright": "#333c2d",
+                      "background": "#0e1509",
+                      "on-primary-fixed-variant": "#1d5200",
+                      "surface-container-high": "#242c1f",
+                      "error": "#ffb4ab",
+                      "on-secondary-fixed": "#002020",
+                      "primary": "#fefff6",
+                      "surface-container-lowest": "#091005",
+                      "inverse-on-surface": "#2b3325",
+                      "on-secondary": "#003737",
+                      "surface": "#0e1509",
+                      "tertiary": "#fffeff",
+                      "on-primary-container": "#2b7300",
+                      "on-background": "#dce6d1",
+                      "surface-dim": "#0e1509",
+                      "on-tertiary": "#500075",
+                      "secondary-container": "#00fbfb",
+                      "secondary-fixed-dim": "#00dddd",
+                      "on-tertiary-fixed": "#300049"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xs": "8px",
+                      "md": "16px",
+                      "gutter": "16px",
+                      "margin-mobile": "20px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "sm": "12px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Space Mono"],
+                      "label-sm": ["Space Mono"],
+                      "headline-md": ["Space Mono"],
+                      "headline-lg": ["Space Mono"],
+                      "body-lg": ["Inter"],
+                      "headline-lg-mobile": ["Space Mono"],
+                      "body-md": ["Inter"],
+                      "label-md": ["Space Mono"]
+              },
+              "fontSize": {
+                      "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                      "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                      "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md border-b border-outline-variant shadow-[0_0_15px_rgba(92,226,1,0.2)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-xs">
+<a href="/lobby" class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined text-on-primary-container text-[20px]">arrow_back</span>
+</a>
+<h1 class="font-display-lg text-headline-lg-mobile text-primary tracking-tighter italic">1GO PLUS</h1>
+</div>
+<a href="/wallet" class="flex items-center bg-surface-container rounded-full px-md py-xs border border-outline-variant active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-md text-primary-fixed-dim" id="header-balance">₹{{ "{:,.2f}".format(user.balance) }}</span>
+<span class="material-symbols-outlined text-primary-fixed-dim ml-xs text-[18px]">add_circle</span>
+</a>
+</header>
+
+<!-- Main Game Canvas -->
+<main class="flex-1 relative pt-16 pb-28 overflow-hidden">
+<div class="relative z-10 h-full flex flex-col items-center justify-between py-md">
+<!-- Game Title -->
+<div class="text-center mt-xs">
+<h2 class="font-display-lg text-headline-lg text-primary italic">DICE ARENA</h2>
+<p class="font-label-sm text-on-surface-variant tracking-widest uppercase mt-1">Predict the Roll to Win</p>
+</div>
+
+<!-- Dice Visualizer Card -->
+<div class="w-full px-margin-mobile">
+<div class="glass-panel rounded-2xl p-lg space-y-md text-center">
+<!-- Rolled Number display -->
+<div class="py-sm">
+<h2 class="font-display-lg text-[64px] leading-none text-primary-fixed-dim roll-display italic" id="roll-number">50.00</h2>
+<span class="font-label-sm text-on-surface-variant uppercase tracking-widest block mt-2">ROLL OUTCOME</span>
+</div>
+
+<!-- Target threshold display -->
+<div class="grid grid-cols-2 gap-sm border-t border-dashed border-outline-variant/30 pt-md text-left">
+    <div>
+        <span class="font-label-sm text-on-surface-variant block">ROLL TARGET</span>
+        <button id="target-type-btn" onclick="toggleTargetType()" class="font-headline-md text-primary flex items-center gap-base mt-1 active:scale-95 transition-transform">
+            <span id="target-direction-label">UNDER</span>
+            <span id="target-value-label" class="text-secondary-fixed">50.00</span>
+            <span class="material-symbols-outlined text-xs">swap_vert</span>
+        </button>
+    </div>
+    <div class="text-right">
+        <span class="font-label-sm text-on-surface-variant block">WIN CHANCE</span>
+        <span id="win-chance" class="font-headline-md text-primary block mt-1">50.00%</span>
+    </div>
+</div>
+
+<!-- Multiplier display -->
+<div class="grid grid-cols-2 gap-sm pt-xs text-left">
+    <div>
+        <span class="font-label-sm text-on-surface-variant block">MULTIPLIER</span>
+        <span id="multiplier-display" class="font-headline-md text-secondary-fixed block mt-1">1.98x</span>
+    </div>
+    <div class="text-right">
+        <span class="font-label-sm text-on-surface-variant block">EST. PAYOUT</span>
+        <span id="payout-display" class="font-headline-md text-primary-fixed-dim block mt-1">₹19.80</span>
+    </div>
+</div>
+
+<!-- Custom Slider -->
+<div class="pt-sm">
+    <input type="range" id="threshold-slider" min="2" max="98" value="50" oninput="updateSliderValues(this.value)" class="w-full cursor-pointer"/>
+    <div class="flex justify-between font-label-sm text-on-surface-variant px-1 mt-1">
+        <span>2.00</span>
+        <span>50.00</span>
+        <span>98.00</span>
+    </div>
+</div>
+</div>
+</div>
+
+<!-- Info Feed -->
+<div class="w-full px-margin-mobile">
+<div class="glass-panel rounded-xl p-md flex items-center justify-between font-label-sm">
+<div class="flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-primary-fixed animate-ping"></div>
+<span class="text-on-surface-variant">Live Payout:</span>
+</div>
+<span class="text-primary-fixed-dim font-bold" id="live-wins-feed">Player_92 won ₹1,500 on 9.80x!</span>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Bottom Action Console -->
+<div class="fixed bottom-0 w-full z-50 bg-surface-container/90 backdrop-blur-xl border-t border-outline-variant pt-xs pb-safe px-margin-mobile">
+<div class="max-w-md mx-auto space-y-md">
+<!-- Bet Selector & Presets -->
+<div class="flex gap-sm transition-all duration-300" id="bet-console">
+<div class="flex-1 bg-surface-container-highest rounded-lg p-sm border border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-on-surface-variant">BET</span>
+<span class="font-headline-md text-primary" id="bet-value">₹10.00</span>
+<div class="flex gap-base">
+<button onclick="changeBet(-10)" class="w-8 h-8 rounded-sm bg-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button onclick="changeBet(10)" class="w-8 h-8 rounded-sm bg-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-base w-32">
+<button onclick="multiplyBet(0.5)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">1/2</button>
+<button onclick="multiplyBet(2)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">2x</button>
+<button onclick="setBet(10)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">Min</button>
+<button onclick="setBet(500)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">Max</button>
+</div>
+</div>
+
+<!-- Primary Action Buttons -->
+<div class="flex gap-sm w-full" id="game-actions">
+  <button id="roll-btn" onclick="executeRoll()" class="w-full py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-primary active:scale-95 transition-all duration-200 flex items-center justify-center gap-md">
+    ROLL DICE
+  </button>
+</div>
+
+<!-- Secondary Nav Navigation Shell -->
+<nav class="flex justify-around items-center py-xs border-t border-outline-variant/30">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/lobby">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary fill-current relative after:content-[''] after:absolute after:-top-2 after:w-8 after:h-0.5 after:bg-primary after:shadow-[0_0_8px_#5ce201] transition-all duration-200" href="/game/stack">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/wallet">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/profile">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+</div>
+</div>
+
+<!-- Custom Toast Alert -->
+<div id="toast" class="toast">Coming Soon!</div>
+
+<script>
+        let betAmount = 10.00;
+        let isRolling = false;
+        let isUnder = true; // Toggles between true (Under) and false (Over)
+        let threshold = 50.00; // roll threshold value (2.00 to 98.00)
+        let winChance = 50.00;
+        let multiplier = 1.98;
+
+        const rollNumEl = document.getElementById('roll-number');
+        const dirLabel = document.getElementById('target-direction-label');
+        const valLabel = document.getElementById('target-value-label');
+        const winChanceEl = document.getElementById('win-chance');
+        const multDisplayEl = document.getElementById('multiplier-display');
+        const payoutDisplayEl = document.getElementById('payout-display');
+        const rollBtn = document.getElementById('roll-btn');
+        const headerBalance = document.getElementById('header-balance');
+        const slider = document.getElementById('threshold-slider');
+
+        function changeBet(amt) {
+            if (isRolling) return;
+            betAmount = Math.max(10, betAmount + amt);
+            updateBetDisplay();
+        }
+
+        function multiplyBet(factor) {
+            if (isRolling) return;
+            betAmount = Math.max(10, Math.round(betAmount * factor));
+            updateBetDisplay();
+        }
+
+        function setBet(amt) {
+            if (isRolling) return;
+            betAmount = amt;
+            updateBetDisplay();
+        }
+
+        function updateBetDisplay() {
+            document.getElementById('bet-value').innerText = '₹' + betAmount.toFixed(2);
+            updateMath();
+        }
+
+        function toggleTargetType() {
+            if (isRolling) return;
+            isUnder = !isUnder;
+            dirLabel.innerText = isUnder ? 'UNDER' : 'OVER';
+            updateMath();
+        }
+
+        function updateSliderValues(val) {
+            if (isRolling) return;
+            threshold = parseFloat(val);
+            valLabel.innerText = threshold.toFixed(2);
+            updateMath();
+        }
+
+        function updateMath() {
+            // Provably fair calculations with 1% house edge
+            if (isUnder) {
+                winChance = threshold;
+            } else {
+                winChance = 100 - threshold;
+            }
+            
+            // Limit winChance
+            winChance = Math.max(2, Math.min(98, winChance));
+            
+            // Calculate multiplier
+            multiplier = 99.0 / winChance;
+            
+            // Est payout
+            const estPayout = betAmount * multiplier;
+            
+            winChanceEl.innerText = winChance.toFixed(2) + '%';
+            multDisplayEl.innerText = multiplier.toFixed(2) + 'x';
+            payoutDisplayEl.innerText = '₹' + estPayout.toFixed(2);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(() => { 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        function executeRoll() {
+            if (isRolling) return;
+            
+            // Bet request
+            fetch('/api/game/dice/bet', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ bet_amount: betAmount })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                    
+                    isRolling = true;
+                    rollBtn.disabled = true;
+                    rollBtn.classList.remove('neon-glow-primary');
+                    rollBtn.classList.add('opacity-50');
+                    slider.disabled = true;
+                    
+                    // Vibrate trigger
+                    if (window.navigator.vibrate) window.navigator.vibrate(10);
+                    
+                    // Rolling animation loop
+                    let timer = 0;
+                    const interval = setInterval(() => {
+                        const roll = (Math.random() * 100).toFixed(2);
+                        rollNumEl.innerText = roll;
+                        
+                        timer += 50;
+                        if (timer >= 1200) {
+                            clearInterval(interval);
+                            
+                            // Determine outcome
+                            const outcome = parseFloat((Math.random() * 100).toFixed(2));
+                            rollNumEl.innerText = outcome.toFixed(2);
+                            
+                            // Check win
+                            let isWin = false;
+                            if (isUnder) {
+                                isWin = outcome < threshold;
+                            } else {
+                                isWin = outcome > threshold;
+                            }
+                            
+                            processOutcome(isWin, outcome);
+                        }
+                    }, 50);
+                } else {
+                    showToast(data.error || 'Failed to place bet.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Connection error");
+            });
+        }
+
+        function processOutcome(isWin, roll) {
+            if (isWin) {
+                const payout = betAmount * multiplier;
+                
+                fetch('/api/game/dice/win', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ payout: payout, multiplier: multiplier })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                        showToast(`SUCCESS! Rolled ${roll} • Won ₹${payout.toFixed(2)} 🎉`);
+                        rollNumEl.className = "font-display-lg text-[64px] leading-none text-primary-fixed-dim roll-display italic";
+                    }
+                    finalizeRoll();
+                });
+            } else {
+                showToast(`LOSE! Rolled ${roll} • Better luck next time!`);
+                rollNumEl.className = "font-display-lg text-[64px] leading-none text-error roll-display italic";
+                finalizeRoll();
+            }
+        }
+
+        function finalizeRoll() {
+            isRolling = false;
+            rollBtn.disabled = false;
+            rollBtn.classList.add('neon-glow-primary');
+            rollBtn.classList.remove('opacity-50');
+            slider.disabled = false;
+        }
+
+        // Live stats feed simulation
+        setInterval(() => {
+            if (Math.random() > 0.4) {
+                const names = ['KingRoll', 'NeonGlow', 'DiceMaster', 'PulseTrader', 'CryptoNerd'];
+                const randName = names[Math.floor(Math.random() * names.length)];
+                const chance = Math.random() > 0.5;
+                const winAmt = (Math.random() * 800 + 50).toFixed(0);
+                const rollVal = (Math.random() * 100).toFixed(2);
+                
+                const feed = document.getElementById('live-wins-feed');
+                if (feed) {
+                    if (chance) {
+                        feed.innerText = `${randName} won ₹${winAmt} on roll ${rollVal}! 🎉`;
+                        feed.className = "text-primary-fixed-dim font-bold";
+                    } else {
+                        feed.innerText = `${randName} lost on roll ${rollVal}. 💸`;
+                        feed.className = "text-on-surface-variant font-normal";
+                    }
+                }
+            }
+        }, 5000);
+
+        // Init calculations
+        updateBetDisplay();
+    </script>
+</body></html>

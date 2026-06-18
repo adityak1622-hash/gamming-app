@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>1GO PLUS - Mines</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .neon-glow-lime {
+        box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+    }
+    .neon-glow-cyan {
+        box-shadow: 0 0 15px rgba(0, 251, 251, 0.3);
+    }
+    .glass-panel {
+        backdrop-filter: blur(20px);
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(51, 65, 85, 0.5);
+    }
+    body {
+        overscroll-behavior-y: contain;
+        background-color: #0e1509;
+    }
+
+    /* Mine tile styles */
+    .mine-tile {
+        aspect-ratio: 1;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #1a2215, #242c1f);
+        border: 1px solid #3e4a36;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .mine-tile::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(145deg, rgba(92,226,1,0.05), transparent);
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    .mine-tile:hover:not(.revealed)::before {
+        opacity: 1;
+    }
+    .mine-tile:active:not(.revealed) {
+        transform: scale(0.92);
+    }
+    .mine-tile.revealed {
+        cursor: default;
+        transform: scale(1);
+    }
+    .mine-tile.gem {
+        background: linear-gradient(145deg, #1a3315, #0e2509);
+        border-color: #5ce201;
+        box-shadow: 0 0 12px rgba(92, 226, 1, 0.3), inset 0 0 8px rgba(92, 226, 1, 0.1);
+        animation: gemReveal 0.4s ease-out;
+    }
+    .mine-tile.mine {
+        background: linear-gradient(145deg, #331515, #250e0e);
+        border-color: #ff4444;
+        box-shadow: 0 0 12px rgba(255, 68, 68, 0.4), inset 0 0 8px rgba(255, 68, 68, 0.1);
+        animation: mineReveal 0.4s ease-out;
+    }
+    .mine-tile.mine-show {
+        background: linear-gradient(145deg, #2a1a1a, #1a0e0e);
+        border-color: rgba(255, 68, 68, 0.3);
+        opacity: 0.5;
+    }
+
+    @keyframes gemReveal {
+        0% { transform: scale(0.5) rotateY(90deg); opacity: 0; }
+        50% { transform: scale(1.1) rotateY(0deg); opacity: 1; }
+        100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    @keyframes mineReveal {
+        0% { transform: scale(0.5); opacity: 0; }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeBoard {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+        20%, 40%, 60%, 80% { transform: translateX(3px); }
+    }
+    .shake {
+        animation: shakeBoard 0.5s ease-in-out;
+    }
+
+    .toast {
+        visibility: hidden;
+        min-width: 250px;
+        background-color: #1a2215;
+        color: #78ff32;
+        text-align: center;
+        border-radius: 8px;
+        border: 1px solid #5ce201;
+        padding: 16px;
+        position: fixed;
+        z-index: 100;
+        left: 50%;
+        bottom: 100px;
+        transform: translateX(-50%);
+        box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+        transition: visibility 0s, opacity 0.5s linear;
+        opacity: 0;
+    }
+    .toast.show {
+        visibility: visible;
+        opacity: 1;
+    }
+    .toast.error {
+        border-color: #ff4444;
+        color: #ff6b6b;
+        box-shadow: 0 0 15px rgba(255, 68, 68, 0.4);
+    }
+
+    /* Multiplier pulse */
+    @keyframes multPulse {
+        0%, 100% { text-shadow: 0 0 10px rgba(0, 251, 251, 0.4); }
+        50% { text-shadow: 0 0 25px rgba(0, 251, 251, 0.8); }
+    }
+    .mult-pulse {
+        animation: multPulse 1.5s ease-in-out infinite;
+    }
+
+    /* Mine count selector */
+    .mine-count-btn {
+        transition: all 0.2s;
+    }
+    .mine-count-btn.active {
+        background-color: #5ce201;
+        color: #0e1509;
+        box-shadow: 0 0 10px rgba(92, 226, 1, 0.4);
+    }
+</style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "surface-container-highest": "#2f3729",
+                  "surface-container-low": "#161e11",
+                  "inverse-surface": "#dce6d1",
+                  "tertiary-container": "#f5d8ff",
+                  "outline": "#87957c",
+                  "tertiary-fixed-dim": "#e7b4ff",
+                  "on-surface-variant": "#bdcbb0",
+                  "secondary": "#ffffff",
+                  "on-secondary-container": "#007070",
+                  "on-error-container": "#ffdad6",
+                  "secondary-fixed": "#00fbfb",
+                  "on-tertiary-container": "#952ecc",
+                  "on-surface": "#dce6d1",
+                  "on-primary": "#113800",
+                  "primary-fixed-dim": "#5ce201",
+                  "outline-variant": "#3e4a36",
+                  "on-error": "#690005",
+                  "on-tertiary-fixed-variant": "#7100a5",
+                  "inverse-primary": "#286c00",
+                  "on-primary-fixed": "#072100",
+                  "tertiary-fixed": "#f6d9ff",
+                  "error-container": "#93000a",
+                  "surface-tint": "#5ce201",
+                  "primary-fixed": "#7eff3d",
+                  "surface-variant": "#2f3729",
+                  "primary-container": "#78ff32",
+                  "surface-container": "#1a2215",
+                  "on-secondary-fixed-variant": "#004f4f",
+                  "surface-bright": "#333c2d",
+                  "background": "#0e1509",
+                  "on-primary-fixed-variant": "#1d5200",
+                  "surface-container-high": "#242c1f",
+                  "error": "#ffb4ab",
+                  "on-secondary-fixed": "#002020",
+                  "primary": "#fefff6",
+                  "surface-container-lowest": "#091005",
+                  "inverse-on-surface": "#2b3325",
+                  "on-secondary": "#003737",
+                  "surface": "#0e1509",
+                  "tertiary": "#fffeff",
+                  "on-primary-container": "#2b7300",
+                  "on-background": "#dce6d1",
+                  "surface-dim": "#0e1509",
+                  "on-tertiary": "#500075",
+                  "secondary-container": "#00fbfb",
+                  "secondary-fixed-dim": "#00dddd",
+                  "on-tertiary-fixed": "#300049"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.125rem",
+                  "lg": "0.25rem",
+                  "xl": "0.5rem",
+                  "full": "0.75rem"
+          },
+          "spacing": {
+                  "xs": "8px",
+                  "md": "16px",
+                  "gutter": "16px",
+                  "margin-mobile": "20px",
+                  "lg": "24px",
+                  "xl": "32px",
+                  "sm": "12px",
+                  "base": "4px"
+          },
+          "fontFamily": {
+                  "display-lg": ["Space Mono"],
+                  "label-sm": ["Space Mono"],
+                  "headline-md": ["Space Mono"],
+                  "headline-lg": ["Space Mono"],
+                  "body-lg": ["Inter"],
+                  "headline-lg-mobile": ["Space Mono"],
+                  "body-md": ["Inter"],
+                  "label-md": ["Space Mono"]
+          },
+          "fontSize": {
+                  "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                  "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                  "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                  "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                  "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                  "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                  "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                  "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+          }
+        },
+      },
+    }
+</script>
+<style>
+body {
+  min-height: max(884px, 100dvh);
+}
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md border-b border-outline-variant shadow-[0_0_15px_rgba(92,226,1,0.2)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-xs">
+<a href="/lobby" class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined text-on-primary-container text-[20px]">arrow_back</span>
+</a>
+<h1 class="font-display-lg text-headline-lg-mobile text-primary tracking-tighter italic">1GO PLUS</h1>
+</div>
+<a href="/wallet" class="flex items-center bg-surface-container rounded-full px-md py-xs border border-outline-variant active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-md text-primary-fixed-dim" id="header-balance">₹{{ "{:,.2f}".format(user.balance) }}</span>
+<span class="material-symbols-outlined text-primary-fixed-dim ml-xs text-[18px]">add_circle</span>
+</a>
+</header>
+
+<!-- Main Game Area -->
+<main class="flex-1 relative pt-16 pb-52 overflow-y-auto">
+<div class="relative z-10 flex flex-col items-center py-md px-margin-mobile gap-md">
+<!-- Game Title -->
+<div class="text-center">
+<h2 class="font-display-lg text-headline-lg text-primary italic">MINES</h2>
+<p class="font-label-sm text-on-surface-variant tracking-widest uppercase mt-1">Avoid the Mines, Collect Gems</p>
+</div>
+
+<!-- Game Stats Panel -->
+<div class="w-full glass-panel rounded-xl p-md">
+<div class="grid grid-cols-3 gap-sm text-center">
+    <div>
+        <span class="font-label-sm text-on-surface-variant block uppercase">Multiplier</span>
+        <span id="current-multiplier" class="font-headline-md text-secondary-fixed block mt-1 mult-pulse">1.00x</span>
+    </div>
+    <div>
+        <span class="font-label-sm text-on-surface-variant block uppercase">Gems Found</span>
+        <span id="gems-found" class="font-headline-md text-primary-fixed-dim block mt-1">0</span>
+    </div>
+    <div>
+        <span class="font-label-sm text-on-surface-variant block uppercase">Payout</span>
+        <span id="current-payout" class="font-headline-md text-primary block mt-1">₹0.00</span>
+    </div>
+</div>
+</div>
+
+<!-- Mine Count Selector -->
+<div class="w-full glass-panel rounded-xl p-md" id="mines-selector-panel">
+<span class="font-label-sm text-on-surface-variant block uppercase mb-sm">Number of Mines</span>
+<div class="grid grid-cols-5 gap-xs">
+    <button onclick="setMineCount(1)" class="mine-count-btn rounded-lg py-2 font-label-md text-on-surface bg-surface-variant text-center" data-mines="1">1</button>
+    <button onclick="setMineCount(3)" class="mine-count-btn rounded-lg py-2 font-label-md text-on-surface bg-surface-variant text-center active" data-mines="3">3</button>
+    <button onclick="setMineCount(5)" class="mine-count-btn rounded-lg py-2 font-label-md text-on-surface bg-surface-variant text-center" data-mines="5">5</button>
+    <button onclick="setMineCount(10)" class="mine-count-btn rounded-lg py-2 font-label-md text-on-surface bg-surface-variant text-center" data-mines="10">10</button>
+    <button onclick="setMineCount(20)" class="mine-count-btn rounded-lg py-2 font-label-md text-on-surface bg-surface-variant text-center" data-mines="20">20</button>
+</div>
+</div>
+
+<!-- 5x5 Mines Grid -->
+<div class="w-full max-w-[340px] mx-auto" id="mines-board">
+<div class="grid grid-cols-5 gap-2" id="mines-grid">
+    <!-- 25 tiles generated by JS -->
+</div>
+</div>
+
+<!-- Live Feed -->
+<div class="w-full glass-panel rounded-xl p-md flex items-center justify-between font-label-sm">
+<div class="flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-primary-fixed animate-ping"></div>
+<span class="text-on-surface-variant">Live:</span>
+</div>
+<span class="text-primary-fixed-dim font-bold" id="live-feed">GemHunter_77 cashed out ₹4,200 at 8.4x! 💎</span>
+</div>
+</div>
+</main>
+
+<!-- Bottom Action Console -->
+<div class="fixed bottom-0 w-full z-50 bg-surface-container/90 backdrop-blur-xl border-t border-outline-variant pt-xs pb-safe px-margin-mobile">
+<div class="max-w-md mx-auto space-y-md">
+<!-- Bet Selector & Presets -->
+<div class="flex gap-sm transition-all duration-300" id="bet-console">
+<div class="flex-1 bg-surface-container-highest rounded-lg p-sm border border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-on-surface-variant">BET</span>
+<span class="font-headline-md text-primary" id="bet-value">₹10.00</span>
+<div class="flex gap-base">
+<button onclick="changeBet(-10)" class="w-8 h-8 rounded-sm bg-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button onclick="changeBet(10)" class="w-8 h-8 rounded-sm bg-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-base w-32">
+<button onclick="multiplyBet(0.5)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">1/2</button>
+<button onclick="multiplyBet(2)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">2x</button>
+<button onclick="setBet(10)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">Min</button>
+<button onclick="setBet(500)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">Max</button>
+</div>
+</div>
+
+<!-- Action Buttons -->
+<div class="flex gap-sm w-full" id="game-actions">
+  <button id="start-btn" onclick="startGame()" class="w-full py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-lime active:scale-95 transition-all duration-200 flex items-center justify-center gap-md">
+    START GAME
+  </button>
+  <button id="cashout-btn" onclick="cashOut()" class="hidden w-full py-md bg-secondary-fixed text-on-secondary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-cyan active:scale-95 transition-all duration-200 flex items-center justify-center gap-md">
+    CASH OUT
+  </button>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="flex justify-around items-center py-xs border-t border-outline-variant/30">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/lobby">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary fill-current relative after:content-[''] after:absolute after:-top-2 after:w-8 after:h-0.5 after:bg-primary after:shadow-[0_0_8px_#5ce201] transition-all duration-200" href="/game/stack">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/wallet">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/profile">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+</div>
+</div>
+
+<!-- Custom Toast Alert -->
+<div id="toast" class="toast">Message</div>
+
+<script>
+    // Game State
+    let betAmount = 10.00;
+    let mineCount = 3;
+    let gameActive = false;
+    let gemsRevealed = 0;
+    let currentMultiplier = 1.00;
+    let minePositions = [];
+    let revealedPositions = [];
+    const TOTAL_TILES = 25;
+
+    // DOM References
+    const headerBalance = document.getElementById('header-balance');
+    const startBtn = document.getElementById('start-btn');
+    const cashoutBtn = document.getElementById('cashout-btn');
+    const grid = document.getElementById('mines-grid');
+    const multDisplay = document.getElementById('current-multiplier');
+    const gemsDisplay = document.getElementById('gems-found');
+    const payoutDisplay = document.getElementById('current-payout');
+    const minesSelectorPanel = document.getElementById('mines-selector-panel');
+
+    // Initialize grid
+    function initGrid() {
+        grid.innerHTML = '';
+        for (let i = 0; i < TOTAL_TILES; i++) {
+            const tile = document.createElement('div');
+            tile.className = 'mine-tile';
+            tile.dataset.index = i;
+            tile.innerHTML = '<span class="material-symbols-outlined text-on-surface-variant/30 text-[28px]">help</span>';
+            tile.addEventListener('click', () => revealTile(i));
+            grid.appendChild(tile);
+        }
+    }
+
+    // Calculate multiplier for gems revealed with given mine count
+    function calculateMultiplier(gemsFound, mines) {
+        if (gemsFound === 0) return 1.00;
+        // Formula: each gem found increases multiplier based on risk
+        // Higher mine count = higher multiplier per gem
+        const safeTiles = TOTAL_TILES - mines;
+        let mult = 1.0;
+        for (let i = 0; i < gemsFound; i++) {
+            mult *= (TOTAL_TILES - i) / (safeTiles - i);
+        }
+        // Apply 3% house edge
+        mult *= 0.97;
+        return Math.max(1.0, parseFloat(mult.toFixed(2)));
+    }
+
+    // Set mine count
+    function setMineCount(count) {
+        if (gameActive) return;
+        mineCount = count;
+        // Update active button
+        document.querySelectorAll('.mine-count-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (parseInt(btn.dataset.mines) === count) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    // Bet controls
+    function changeBet(amt) {
+        if (gameActive) return;
+        betAmount = Math.max(10, betAmount + amt);
+        updateBetDisplay();
+    }
+    function multiplyBet(factor) {
+        if (gameActive) return;
+        betAmount = Math.max(10, Math.round(betAmount * factor));
+        updateBetDisplay();
+    }
+    function setBet(amt) {
+        if (gameActive) return;
+        betAmount = amt;
+        updateBetDisplay();
+    }
+    function updateBetDisplay() {
+        document.getElementById('bet-value').innerText = '₹' + betAmount.toFixed(2);
+        payoutDisplay.innerText = '₹' + (betAmount * currentMultiplier).toFixed(2);
+    }
+
+    // Start Game
+    function startGame() {
+        if (gameActive) return;
+
+        fetch('/api/game/mines/bet', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ bet_amount: betAmount })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                
+                gameActive = true;
+                gemsRevealed = 0;
+                currentMultiplier = 1.00;
+                revealedPositions = [];
+
+                // Generate mine positions
+                minePositions = [];
+                while (minePositions.length < mineCount) {
+                    const pos = Math.floor(Math.random() * TOTAL_TILES);
+                    if (!minePositions.includes(pos)) {
+                        minePositions.push(pos);
+                    }
+                }
+
+                // Reset grid
+                initGrid();
+
+                // Update UI
+                updateGameDisplay();
+                startBtn.classList.add('hidden');
+                cashoutBtn.classList.remove('hidden');
+                minesSelectorPanel.style.opacity = '0.4';
+                minesSelectorPanel.style.pointerEvents = 'none';
+
+                // Disable bet controls
+                document.getElementById('bet-console').style.opacity = '0.4';
+                document.getElementById('bet-console').style.pointerEvents = 'none';
+
+                if (window.navigator.vibrate) window.navigator.vibrate(15);
+            } else {
+                showToast(data.error || 'Failed to place bet.', true);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showToast('Connection error', true);
+        });
+    }
+
+    // Reveal a tile
+    function revealTile(index) {
+        if (!gameActive) return;
+        if (revealedPositions.includes(index)) return;
+
+        revealedPositions.push(index);
+        const tile = grid.children[index];
+
+        if (window.navigator.vibrate) window.navigator.vibrate(5);
+
+        if (minePositions.includes(index)) {
+            // HIT A MINE - Game Over
+            tile.classList.add('revealed', 'mine');
+            tile.innerHTML = '<span class="text-[28px]">💣</span>';
+
+            // Shake the board
+            document.getElementById('mines-board').classList.add('shake');
+            setTimeout(() => {
+                document.getElementById('mines-board').classList.remove('shake');
+            }, 500);
+
+            // Reveal all other mines
+            setTimeout(() => {
+                minePositions.forEach(pos => {
+                    if (pos !== index) {
+                        const mineTile = grid.children[pos];
+                        if (!mineTile.classList.contains('revealed')) {
+                            mineTile.classList.add('revealed', 'mine-show');
+                            mineTile.innerHTML = '<span class="text-[24px] opacity-60">💣</span>';
+                        }
+                    }
+                });
+            }, 300);
+
+            // Also reveal remaining gems
+            setTimeout(() => {
+                for (let i = 0; i < TOTAL_TILES; i++) {
+                    if (!minePositions.includes(i) && !revealedPositions.includes(i)) {
+                        const gemTile = grid.children[i];
+                        gemTile.classList.add('revealed');
+                        gemTile.style.opacity = '0.3';
+                        gemTile.innerHTML = '<span class="text-[24px]">💎</span>';
+                    }
+                }
+            }, 500);
+
+            gameOver();
+        } else {
+            // FOUND A GEM
+            tile.classList.add('revealed', 'gem');
+            tile.innerHTML = '<span class="text-[28px]">💎</span>';
+            gemsRevealed++;
+            currentMultiplier = calculateMultiplier(gemsRevealed, mineCount);
+            updateGameDisplay();
+
+            // Check if all gems found (auto cashout)
+            const maxGems = TOTAL_TILES - mineCount;
+            if (gemsRevealed >= maxGems) {
+                showToast('🎉 ALL GEMS FOUND! Auto cashing out!');
+                setTimeout(() => cashOut(), 500);
+            }
+        }
+    }
+
+    function updateGameDisplay() {
+        multDisplay.innerText = currentMultiplier.toFixed(2) + 'x';
+        gemsDisplay.innerText = gemsRevealed;
+        const payout = betAmount * currentMultiplier;
+        payoutDisplay.innerText = '₹' + payout.toFixed(2);
+    }
+
+    // Game Over (hit mine)
+    function gameOver() {
+        gameActive = false;
+        currentMultiplier = 0;
+
+        multDisplay.innerText = '0.00x';
+        multDisplay.classList.remove('mult-pulse');
+        payoutDisplay.innerText = '₹0.00';
+
+        if (window.navigator.vibrate) window.navigator.vibrate([50, 30, 50, 30, 100]);
+
+        showToast('💥 BOOM! You hit a mine! Game over.', true);
+
+        setTimeout(() => {
+            resetUI();
+        }, 2500);
+    }
+
+    // Cash Out
+    function cashOut() {
+        if (!gameActive || gemsRevealed === 0) return;
+
+        const payout = betAmount * currentMultiplier;
+
+        fetch('/api/game/mines/cashout', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ payout: payout, multiplier: currentMultiplier })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                gameActive = false;
+
+                // Reveal remaining mines
+                minePositions.forEach(pos => {
+                    const mineTile = grid.children[pos];
+                    if (!mineTile.classList.contains('revealed')) {
+                        mineTile.classList.add('revealed', 'mine-show');
+                        mineTile.innerHTML = '<span class="text-[24px] opacity-60">💣</span>';
+                    }
+                });
+
+                showToast(`💰 CASHED OUT ₹${payout.toFixed(2)} at ${currentMultiplier.toFixed(2)}x! 🎉`);
+
+                if (window.navigator.vibrate) window.navigator.vibrate([20, 10, 20]);
+
+                setTimeout(() => {
+                    resetUI();
+                }, 2500);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showToast('Connection error', true);
+        });
+    }
+
+    // Reset UI for new game
+    function resetUI() {
+        startBtn.classList.remove('hidden');
+        cashoutBtn.classList.add('hidden');
+        minesSelectorPanel.style.opacity = '1';
+        minesSelectorPanel.style.pointerEvents = 'auto';
+        document.getElementById('bet-console').style.opacity = '1';
+        document.getElementById('bet-console').style.pointerEvents = 'auto';
+
+        gemsRevealed = 0;
+        currentMultiplier = 1.00;
+        revealedPositions = [];
+        minePositions = [];
+
+        multDisplay.innerText = '1.00x';
+        multDisplay.classList.add('mult-pulse');
+        gemsDisplay.innerText = '0';
+        payoutDisplay.innerText = '₹0.00';
+
+        initGrid();
+    }
+
+    // Toast
+    function showToast(message, isError = false) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.className = "toast show" + (isError ? " error" : "");
+        setTimeout(() => { 
+            toast.className = toast.className.replace("show", ""); 
+        }, 3000);
+    }
+
+    // Live feed simulation
+    setInterval(() => {
+        if (Math.random() > 0.4) {
+            const names = ['GemHunter_77', 'MineSwept', 'DiamondKing', 'SafeStep', 'BoldBetter'];
+            const randName = names[Math.floor(Math.random() * names.length)];
+            const chance = Math.random() > 0.4;
+            const winAmt = (Math.random() * 5000 + 100).toFixed(0);
+            const mult = (Math.random() * 15 + 1.5).toFixed(1);
+            
+            const feed = document.getElementById('live-feed');
+            if (feed) {
+                if (chance) {
+                    feed.innerText = `${randName} cashed out ₹${winAmt} at ${mult}x! 💎`;
+                    feed.className = "text-primary-fixed-dim font-bold";
+                } else {
+                    feed.innerText = `${randName} hit a mine at ${mult}x. 💥`;
+                    feed.className = "text-on-surface-variant font-normal";
+                }
+            }
+        }
+    }, 4000);
+
+    // Initialize
+    initGrid();
+</script>
+</body></html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>1GO PLUS - Stack Game</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        .neon-glow-primary {
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 251, 251, 0.3);
+        }
+        .stack-block {
+            transition: left 0.05s linear;
+        }
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        body {
+            overscroll-behavior-y: contain;
+            background-color: #0e1509;
+        }
+        .multiplier-text {
+            text-shadow: 0 0 20px rgba(92, 226, 1, 0.6);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#2f3729",
+                      "surface-container-low": "#161e11",
+                      "inverse-surface": "#dce6d1",
+                      "tertiary-container": "#f5d8ff",
+                      "outline": "#87957c",
+                      "tertiary-fixed-dim": "#e7b4ff",
+                      "on-surface-variant": "#bdcbb0",
+                      "secondary": "#ffffff",
+                      "on-secondary-container": "#007070",
+                      "on-error-container": "#ffdad6",
+                      "secondary-fixed": "#00fbfb",
+                      "on-tertiary-container": "#952ecc",
+                      "on-surface": "#dce6d1",
+                      "on-primary": "#113800",
+                      "primary-fixed-dim": "#5ce201",
+                      "outline-variant": "#3e4a36",
+                      "on-error": "#690005",
+                      "on-tertiary-fixed-variant": "#7100a5",
+                      "inverse-primary": "#286c00",
+                      "on-primary-fixed": "#072100",
+                      "tertiary-fixed": "#f6d9ff",
+                      "error-container": "#93000a",
+                      "surface-tint": "#5ce201",
+                      "primary-fixed": "#7eff3d",
+                      "surface-variant": "#2f3729",
+                      "primary-container": "#78ff32",
+                      "surface-container": "#1a2215",
+                      "on-secondary-fixed-variant": "#004f4f",
+                      "surface-bright": "#333c2d",
+                      "background": "#0e1509",
+                      "on-primary-fixed-variant": "#1d5200",
+                      "surface-container-high": "#242c1f",
+                      "error": "#ffb4ab",
+                      "on-secondary-fixed": "#002020",
+                      "primary": "#fefff6",
+                      "surface-container-lowest": "#091005",
+                      "inverse-on-surface": "#2b3325",
+                      "on-secondary": "#003737",
+                      "surface": "#0e1509",
+                      "tertiary": "#fffeff",
+                      "on-primary-container": "#2b7300",
+                      "on-background": "#dce6d1",
+                      "surface-dim": "#0e1509",
+                      "on-tertiary": "#500075",
+                      "secondary-container": "#00fbfb",
+                      "secondary-fixed-dim": "#00dddd",
+                      "on-tertiary-fixed": "#300049"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xs": "8px",
+                      "md": "16px",
+                      "gutter": "16px",
+                      "margin-mobile": "20px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "sm": "12px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Space Mono"],
+                      "label-sm": ["Space Mono"],
+                      "headline-md": ["Space Mono"],
+                      "headline-lg": ["Space Mono"],
+                      "body-lg": ["Inter"],
+                      "headline-lg-mobile": ["Space Mono"],
+                      "body-md": ["Inter"],
+                      "label-md": ["Space Mono"]
+              },
+              "fontSize": {
+                      "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                      "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                      "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md border-b border-outline-variant shadow-[0_0_15px_rgba(92,226,1,0.2)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-xs">
+<a href="/lobby" class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center cursor-pointer">
+<span class="material-symbols-outlined text-on-primary-container text-[20px]">arrow_back</span>
+</a>
+<h1 class="font-display-lg text-headline-lg-mobile text-primary tracking-tighter italic">1GO PLUS</h1>
+</div>
+<a href="/wallet" class="flex items-center bg-surface-container rounded-full px-md py-xs border border-outline-variant active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-md text-primary-fixed-dim" id="header-balance">₹{{ "{:,.2f}".format(user.balance) }}</span>
+<span class="material-symbols-outlined text-primary-fixed-dim ml-xs text-[18px]">add_circle</span>
+</a>
+</header>
+
+<!-- Main Game Canvas -->
+<main class="flex-1 relative pt-16 pb-28 overflow-hidden">
+<div class="relative z-10 h-full flex flex-col items-center justify-between py-md">
+<!-- Real-time Multiplier -->
+<div class="text-center mt-6">
+<p class="font-label-sm text-on-surface-variant tracking-widest uppercase mb-base" id="game-status-label">Current Profit</p>
+<h2 class="font-display-lg text-[48px] leading-none text-primary-fixed-dim multiplier-text italic" id="multiplier">1.00x</h2>
+<div class="flex items-center justify-center gap-xs mt-sm text-secondary-fixed">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<span class="font-label-md" id="profit-display">₹0.00</span>
+</div>
+</div>
+
+<!-- Stacking Game Board Representation -->
+<div class="w-full max-w-[320px] px-margin-mobile flex flex-col justify-end h-[240px] border-b border-dashed border-outline-variant/30 pb-2 mb-2">
+  <div class="w-full h-full flex flex-col-reverse gap-[4px] relative" id="game-board">
+    <!-- Rendered Dynamically in Javascript -->
+    <div class="absolute bottom-0 left-0 w-full h-6 bg-primary-fixed-dim/80 rounded-sm border border-primary text-center text-[10px] text-on-primary font-bold">
+      BASE
+    </div>
+  </div>
+</div>
+
+<!-- Live Session Feed (Glassmorphism) -->
+<div class="w-full px-margin-mobile">
+<div class="glass-panel rounded-xl p-md">
+<div class="flex justify-between items-center mb-sm">
+<span class="font-label-sm text-on-surface-variant">Live Session</span>
+<div class="flex items-center gap-base">
+<div class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim animate-ping"></div>
+<span class="font-label-sm text-primary-fixed-dim">Active</span>
+</div>
+</div>
+<div class="space-y-sm" id="live-session-feed">
+<div class="flex justify-between font-label-sm">
+<span class="text-on-surface-variant">User_92</span>
+<span class="text-primary-fixed-dim">1.82x</span>
+</div>
+<div class="flex justify-between font-label-sm">
+<span class="text-on-surface-variant">NeonRider</span>
+<span class="text-primary-fixed-dim">4.50x</span>
+</div>
+<div class="flex justify-between font-label-sm">
+<span class="text-on-surface-variant">StacksPro</span>
+<span class="text-error">0.00x</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<!-- Bottom Action Console -->
+<div class="fixed bottom-0 w-full z-50 bg-surface-container/90 backdrop-blur-xl border-t border-outline-variant pt-xs pb-safe px-margin-mobile">
+<div class="max-w-md mx-auto space-y-md">
+<!-- Bet Selector & Presets (Visible only in READY state) -->
+<div class="flex gap-sm transition-all duration-300" id="bet-console">
+<div class="flex-1 bg-surface-container-highest rounded-lg p-sm border border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-on-surface-variant">BET</span>
+<span class="font-headline-md text-primary" id="bet-value">₹10.00</span>
+<div class="flex gap-base">
+<button onclick="changeBet(-10)" class="w-8 h-8 rounded-sm bg-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button onclick="changeBet(10)" class="w-8 h-8 rounded-sm bg-surface-variant flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-base w-32">
+<button onclick="multiplyBet(0.5)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">1/2</button>
+<button onclick="multiplyBet(2)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">2x</button>
+<button onclick="setBet(10)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">Min</button>
+<button onclick="setBet(500)" class="bg-surface-variant rounded-sm py-1 font-label-sm text-on-surface active:bg-primary/20 transition-colors">Max</button>
+</div>
+</div>
+
+<!-- Primary Action Buttons -->
+<div class="flex gap-sm w-full" id="game-actions">
+  <button id="primary-btn" onclick="handlePrimaryAction()" class="w-full py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-primary active:scale-95 transition-all duration-200 flex items-center justify-center gap-md">
+    START GAME
+  </button>
+</div>
+
+<!-- Secondary Nav Navigation Shell -->
+<nav class="flex justify-around items-center py-xs border-t border-outline-variant/30">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/lobby">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary fill-current relative after:content-[''] after:absolute after:-top-2 after:w-8 after:h-0.5 after:bg-primary after:shadow-[0_0_8px_#5ce201] transition-all duration-200" href="/game/stack">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/wallet">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/profile">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+</div>
+</div>
+
+<script>
+        // Game state variables
+        let state = 'READY'; // READY, PLAYING, GAME_OVER
+        let betAmount = 10.00;
+        let currentMultiplier = 1.00;
+        let currentProfit = 0.00;
+        let activeRow = 0;
+        const maxRows = 6;
+        
+        // Multipliers list per level
+        const rowMultipliers = [1.00, 1.20, 1.50, 2.00, 3.00, 5.00, 10.00];
+        
+        // Block positions
+        let blocks = [
+            { left: 0, width: 100 } // Base row is 100% wide, left is 0
+        ];
+        
+        // Loop controls
+        let activeBlockLeft = 0;
+        let activeBlockWidth = 100;
+        let direction = 1; // 1 = right, -1 = left
+        let gameLoopId = null;
+        let speed = 2; // speed in percentage points per frame
+        
+        const gameBoard = document.getElementById('game-board');
+        const multiplierEl = document.getElementById('multiplier');
+        const profitEl = document.getElementById('profit-display');
+        const statusLabel = document.getElementById('game-status-label');
+        const primaryBtn = document.getElementById('primary-btn');
+        const betConsole = document.getElementById('bet-console');
+        const gameActions = document.getElementById('game-actions');
+        const headerBalance = document.getElementById('header-balance');
+
+        function changeBet(amt) {
+            if (state !== 'READY') return;
+            betAmount = Math.max(10, betAmount + amt);
+            updateBetDisplay();
+        }
+
+        function multiplyBet(factor) {
+            if (state !== 'READY') return;
+            betAmount = Math.max(10, Math.round(betAmount * factor));
+            updateBetDisplay();
+        }
+
+        function setBet(amt) {
+            if (state !== 'READY') return;
+            betAmount = amt;
+            updateBetDisplay();
+        }
+
+        function updateBetDisplay() {
+            document.getElementById('bet-value').innerText = '₹' + betAmount.toFixed(2);
+            primaryBtn.innerText = `START GAME (₹${betAmount.toFixed(0)})`;
+        }
+
+        function initBoard() {
+            gameBoard.innerHTML = `
+                <div class="absolute bottom-0 left-0 w-full h-6 bg-primary-fixed-dim/80 rounded-sm border border-primary text-center text-[10px] text-on-primary font-bold">
+                  BASE
+                </div>
+            `;
+            blocks = [{ left: 0, width: 100 }];
+            activeRow = 0;
+            currentMultiplier = 1.00;
+            currentProfit = 0.00;
+            multiplierEl.innerText = '1.00x';
+            profitEl.innerText = '₹0.00';
+            statusLabel.innerText = 'Select Bet';
+            multiplierEl.className = 'font-display-lg text-[48px] leading-none text-primary-fixed-dim multiplier-text italic';
+        }
+
+        function handlePrimaryAction() {
+            if (state === 'READY') {
+                startGame();
+            } else if (state === 'PLAYING') {
+                dropBlock();
+            } else if (state === 'GAME_OVER') {
+                resetGame();
+            }
+        }
+
+        function startGame() {
+            // Call backend API to place bet
+            fetch('/api/game/stack/bet', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ bet_amount: betAmount })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Update header balance
+                    headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                    
+                    // Start Game State
+                    state = 'PLAYING';
+                    initBoard();
+                    betConsole.style.opacity = '0.3';
+                    betConsole.style.pointerEvents = 'none';
+                    statusLabel.innerText = 'CURRENT PROFIT';
+                    
+                    // Render action console as two buttons: [DROP BLOCK] and [CASH OUT]
+                    gameActions.innerHTML = `
+                        <button id="drop-btn" onclick="dropBlock()" class="flex-1 py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-primary active:scale-95 transition-all flex items-center justify-center">
+                            DROP BLOCK
+                        </button>
+                        <button id="cashout-btn" onclick="cashOut()" disabled class="flex-1 py-md bg-secondary-fixed text-on-secondary-fixed font-display-lg text-headline-lg-mobile rounded-xl opacity-50 active:scale-95 transition-all flex items-center justify-center">
+                            CASH OUT
+                        </button>
+                    `;
+                    
+                    nextRow();
+                } else {
+                    alert(data.error || 'Failed to place bet. Please check balance.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Connection error. Try again.');
+            });
+        }
+
+        function nextRow() {
+            activeRow++;
+            if (activeRow > maxRows) {
+                // Maximum height reached! AUTO CASH OUT
+                cashOut();
+                return;
+            }
+            
+            // The active block width is inherited from the last stacked block
+            activeBlockWidth = blocks[activeRow - 1].width;
+            activeBlockLeft = 0;
+            direction = 1;
+            
+            // Speed increases as stack goes higher
+            speed = 2 + (activeRow * 0.8);
+            
+            // Create active block div
+            const rowDiv = document.createElement('div');
+            rowDiv.id = `row-${activeRow}`;
+            rowDiv.className = `absolute h-6 bg-primary-fixed-dim rounded-sm neon-glow-primary`;
+            rowDiv.style.bottom = `${activeRow * 28}px`; // 24px height + 4px gap
+            rowDiv.style.width = `${activeBlockWidth}%`;
+            rowDiv.style.left = `${activeBlockLeft}%`;
+            
+            // Glow overlay inside
+            rowDiv.innerHTML = `<div class="absolute inset-0 bg-white/20 animate-pulse"></div>`;
+            gameBoard.appendChild(rowDiv);
+            
+            // Start moving active block
+            if (gameLoopId) cancelAnimationFrame(gameLoopId);
+            gameLoopId = requestAnimationFrame(moveBlock);
+        }
+
+        function moveBlock() {
+            if (state !== 'PLAYING') return;
+            
+            activeBlockLeft += direction * speed;
+            
+            // Hit wall checks
+            if (activeBlockLeft + activeBlockWidth >= 100) {
+                activeBlockLeft = 100 - activeBlockWidth;
+                direction = -1;
+            } else if (activeBlockLeft <= 0) {
+                activeBlockLeft = 0;
+                direction = 1;
+            }
+            
+            const activeDiv = document.getElementById(`row-${activeRow}`);
+            if (activeDiv) {
+                activeDiv.style.left = `${activeBlockLeft}%`;
+            }
+            
+            gameLoopId = requestAnimationFrame(moveBlock);
+        }
+
+        function dropBlock() {
+            if (state !== 'PLAYING') return;
+            cancelAnimationFrame(gameLoopId);
+            
+            // Vibrate screen
+            if (window.navigator.vibrate) window.navigator.vibrate(20);
+            
+            // Calculate overlap
+            const baseBlock = blocks[activeRow - 1];
+            const baseLeft = baseBlock.left;
+            const baseWidth = baseBlock.width;
+            
+            const activeLeft = activeBlockLeft;
+            const activeWidth = activeBlockWidth;
+            
+            const overlapLeft = Math.max(activeLeft, baseLeft);
+            const overlapRight = Math.min(activeLeft + activeWidth, baseLeft + baseWidth);
+            const overlapWidth = overlapRight - overlapLeft;
+            
+            const activeDiv = document.getElementById(`row-${activeRow}`);
+            
+            if (overlapWidth > 0) {
+                // Success! Stacked
+                blocks.push({ left: overlapLeft, width: overlapWidth });
+                
+                // Update UI of block to show overlap precisely
+                activeDiv.style.left = `${overlapLeft}%`;
+                activeDiv.style.width = `${overlapWidth}%`;
+                activeDiv.className = `absolute h-6 bg-primary-fixed-dim/80 rounded-sm border border-primary/40`;
+                
+                // Update Multiplier and Profit
+                currentMultiplier = rowMultipliers[activeRow];
+                currentProfit = betAmount * currentMultiplier;
+                
+                multiplierEl.innerText = currentMultiplier.toFixed(2) + 'x';
+                profitEl.innerText = '₹' + currentProfit.toFixed(2);
+                
+                // Enable cashout button
+                const cashoutBtn = document.getElementById('cashout-btn');
+                if (cashoutBtn) {
+                    cashoutBtn.disabled = false;
+                    cashoutBtn.className = `flex-1 py-md bg-secondary-fixed text-on-secondary-fixed font-display-lg text-headline-lg-mobile rounded-xl neon-glow-cyan active:scale-95 transition-all flex items-center justify-center`;
+                    cashoutBtn.innerHTML = `CASH OUT<span class="text-headline-md ml-2">₹${currentProfit.toFixed(0)}</span>`;
+                }
+                
+                // Proceed to next level
+                nextRow();
+            } else {
+                // Fell off! Game Over
+                activeDiv.style.transform = 'translateY(15px)';
+                activeDiv.style.opacity = '0';
+                activeDiv.style.transition = 'all 0.5s ease';
+                gameOver();
+            }
+        }
+
+        function cashOut() {
+            if (state !== 'PLAYING' && activeRow <= 1) return;
+            cancelAnimationFrame(gameLoopId);
+            
+            fetch('/api/game/stack/cashout', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ payout: currentProfit, multiplier: currentMultiplier })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    headerBalance.innerText = '₹' + data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2});
+                    statusLabel.innerText = 'CASH OUT SUCCESSFUL';
+                    multiplierEl.className = 'font-display-lg text-[48px] leading-none text-primary-fixed-dim multiplier-text italic animate-bounce';
+                    
+                    state = 'GAME_OVER';
+                    gameActions.innerHTML = `
+                        <button id="primary-btn" onclick="resetGame()" class="w-full py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-primary active:scale-95 transition-all flex items-center justify-center">
+                            PLAY AGAIN
+                        </button>
+                    `;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error saving winnings. Please refresh.');
+            });
+        }
+
+        function gameOver() {
+            state = 'GAME_OVER';
+            statusLabel.innerText = 'GAME OVER';
+            multiplierEl.innerText = '0.00x';
+            profitEl.innerText = '₹0.00';
+            multiplierEl.className = 'font-display-lg text-[48px] leading-none text-error multiplier-text italic';
+            
+            // Add a live feedback to session feed
+            const feed = document.getElementById('live-session-feed');
+            const row = document.createElement('div');
+            row.className = 'flex justify-between font-label-sm text-error';
+            row.innerHTML = `<span>You</span><span>0.00x</span>`;
+            feed.insertBefore(row, feed.firstChild);
+            
+            gameActions.innerHTML = `
+                <button id="primary-btn" onclick="resetGame()" class="w-full py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-primary active:scale-95 transition-all flex items-center justify-center">
+                    TRY AGAIN
+                </button>
+            `;
+        }
+
+        function resetGame() {
+            state = 'READY';
+            betConsole.style.opacity = '1';
+            betConsole.style.pointerEvents = 'all';
+            gameActions.innerHTML = `
+                <button id="primary-btn" onclick="handlePrimaryAction()" class="w-full py-md bg-primary-fixed-dim text-on-primary font-display-lg text-headline-lg-mobile rounded-xl neon-glow-primary active:scale-95 transition-all flex items-center justify-center">
+                    START GAME (₹${betAmount.toFixed(0)})
+                </button>
+            `;
+            initBoard();
+        }
+
+        // Initialize display
+        updateBetDisplay();
+
+        // Feed animation helper
+        setInterval(() => {
+            if (Math.random() > 0.4) {
+                const names = ['CryptoKing', 'NeonRider', 'GamerMax', 'LuckyJet', 'AceStacker', 'PulsePro'];
+                const randName = names[Math.floor(Math.random() * names.length)];
+                const isWin = Math.random() > 0.3;
+                const mult = isWin ? (Math.random() * 4 + 1.2).toFixed(2) + 'x' : '0.00x';
+                const feed = document.getElementById('live-session-feed');
+                if (feed) {
+                    const row = document.createElement('div');
+                    row.className = `flex justify-between font-label-sm ${isWin ? 'text-primary-fixed-dim' : 'text-error'}`;
+                    row.innerHTML = `<span>${randName}</span><span>${mult}</span>`;
+                    feed.insertBefore(row, feed.firstChild);
+                    if (feed.children.length > 5) feed.removeChild(feed.lastChild);
+                }
+            }
+        }, 5000);
+    </script>
+</body></html>

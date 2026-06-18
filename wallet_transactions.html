@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>1GO PLUS - Wallet Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#2f3729",
+                    "surface-container-low": "#161e11",
+                    "inverse-surface": "#dce6d1",
+                    "tertiary-container": "#f5d8ff",
+                    "outline": "#87957c",
+                    "tertiary-fixed-dim": "#e7b4ff",
+                    "on-surface-variant": "#bdcbb0",
+                    "secondary": "#ffffff",
+                    "on-secondary-container": "#007070",
+                    "on-error-container": "#ffdad6",
+                    "secondary-fixed": "#00fbfb",
+                    "on-tertiary-container": "#952ecc",
+                    "on-surface": "#dce6d1",
+                    "on-primary": "#113800",
+                    "primary-fixed-dim": "#5ce201",
+                    "outline-variant": "#3e4a36",
+                    "on-error": "#690005",
+                    "on-tertiary-fixed-variant": "#7100a5",
+                    "inverse-primary": "#286c00",
+                    "on-primary-fixed": "#072100",
+                    "tertiary-fixed": "#f6d9ff",
+                    "error-container": "#93000a",
+                    "surface-tint": "#5ce201",
+                    "primary-fixed": "#7eff3d",
+                    "surface-variant": "#2f3729",
+                    "primary-container": "#78ff32",
+                    "surface-container": "#1a2215",
+                    "on-secondary-fixed-variant": "#004f4f",
+                    "surface-bright": "#333c2d",
+                    "background": "#0e1509",
+                    "on-primary-fixed-variant": "#1d5200",
+                    "surface-container-high": "#242c1f",
+                    "error": "#ffb4ab",
+                    "on-secondary-fixed": "#002020",
+                    "primary": "#fefff6",
+                    "surface-container-lowest": "#091005",
+                    "inverse-on-surface": "#2b3325",
+                    "on-secondary": "#003737",
+                    "surface": "#0e1509",
+                    "tertiary": "#fffeff",
+                    "on-primary-container": "#2b7300",
+                    "on-background": "#dce6d1",
+                    "surface-dim": "#0e1509",
+                    "on-tertiary": "#500075",
+                    "secondary-container": "#00fbfb",
+                    "secondary-fixed-dim": "#00dddd",
+                    "on-tertiary-fixed": "#300049"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "8px",
+                    "md": "16px",
+                    "gutter": "16px",
+                    "margin-mobile": "20px",
+                    "lg": "24px",
+                    "xl": "32px",
+                    "sm": "12px",
+                    "base": "4px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Space Mono"],
+                    "label-sm": ["Space Mono"],
+                    "headline-md": ["Space Mono"],
+                    "headline-lg": ["Space Mono"],
+                    "body-lg": ["Inter"],
+                    "headline-lg-mobile": ["Space Mono"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Space Mono"]
+            },
+            "fontSize": {
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0e1509;
+            color: #dce6d1;
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 12px rgba(0, 251, 251, 0.3);
+        }
+        .neon-glow-primary {
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.2);
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1a2215;
+            color: #00fbfb;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #00fbfb;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 100px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(0, 251, 251, 0.4);
+            transition: visibility 0s, opacity 0.5s linear;
+            opacity: 0;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md border-b border-outline-variant shadow-[0_0_15px_rgba(92,226,1,0.2)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full border border-primary overflow-hidden">
+<img class="w-full h-full object-cover" src="{{ user.avatar }}" alt="avatar"/>
+</div>
+<span class="font-display-lg text-headline-lg-mobile text-primary tracking-tighter italic">1GO PLUS</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="font-label-md text-label-md text-primary" id="header-balance">₹{{ "{:,.2f}".format(user.balance) }}</span>
+<button class="active:scale-95 transition-transform hover:opacity-80">
+<span class="material-symbols-outlined text-primary">account_balance_wallet</span>
+</button>
+</div>
+</header>
+
+<main class="pt-24 pb-32 px-margin-mobile max-w-2xl mx-auto space-y-lg">
+<!-- Balance Display Card -->
+<section class="relative overflow-hidden rounded-xl glass-panel p-lg shadow-2xl">
+<div class="relative z-10">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mb-xs">Available Balance</p>
+<div class="flex items-baseline gap-xs">
+<span class="font-display-lg text-display-lg text-primary" id="card-balance">₹{{ "{:,.2f}".format(user.balance) }}</span>
+</div>
+<div class="mt-md flex items-center gap-xs">
+<div class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Secure Wallet Active</span>
+</div>
+</div>
+</section>
+
+<!-- Quick Action Grid -->
+<section class="grid grid-cols-4 gap-md">
+<button onclick="scrollToDeposit()" class="flex flex-col items-center gap-xs active:scale-95 transition-transform">
+<div class="w-14 h-14 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary-fixed-dim hover:border-primary-fixed-dim transition-colors shadow-lg">
+<span class="material-symbols-outlined text-2xl">add_card</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Deposit</span>
+</button>
+<button onclick="openWithdrawModal()" class="flex flex-col items-center gap-xs active:scale-95 transition-transform">
+<div class="w-14 h-14 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-secondary-fixed-dim hover:border-secondary-fixed-dim transition-colors shadow-lg">
+<span class="material-symbols-outlined text-2xl">payments</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Withdraw</span>
+</button>
+<button onclick="scrollToHistory()" class="flex flex-col items-center gap-xs active:scale-95 transition-transform">
+<div class="w-14 h-14 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:border-on-surface transition-colors shadow-lg">
+<span class="material-symbols-outlined text-2xl">history</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">History</span>
+</button>
+<button onclick="showToast('Secure wallet configurations locked.')" class="flex flex-col items-center gap-xs active:scale-95 transition-transform">
+<div class="w-14 h-14 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant hover:border-on-surface transition-colors shadow-lg">
+<span class="material-symbols-outlined text-2xl">settings</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Settings</span>
+</button>
+</section>
+
+<!-- Deposit Section -->
+<section id="deposit-section" class="rounded-xl glass-panel p-lg space-y-lg">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-primary">Quick Deposit</h2>
+<span class="material-symbols-outlined text-on-surface-variant">info</span>
+</div>
+<!-- Payment Methods -->
+<div class="flex gap-md">
+<label class="flex-1 cursor-pointer group">
+<input checked="" class="hidden peer" name="payment" type="radio"/>
+<div class="p-md rounded-lg border border-outline-variant peer-checked:border-secondary-fixed peer-checked:bg-secondary-fixed/10 transition-all flex flex-col items-center gap-xs">
+<span class="material-symbols-outlined text-secondary-fixed">qr_code_2</span>
+<span class="font-label-sm text-label-sm">UPI Pay</span>
+</div>
+</label>
+<label class="flex-1 cursor-pointer group">
+<input class="hidden peer" name="payment" type="radio"/>
+<div class="p-md rounded-lg border border-outline-variant peer-checked:border-secondary-fixed peer-checked:bg-secondary-fixed/10 transition-all flex flex-col items-center gap-xs">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-secondary-fixed transition-colors">credit_card</span>
+<span class="font-label-sm text-label-sm">Card</span>
+</div>
+</label>
+</div>
+<!-- Amount Presets -->
+<div class="space-y-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-tighter">Select Amount</p>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-sm">
+<button onclick="presetDeposit(100)" class="py-md rounded-lg border border-secondary-fixed/30 text-secondary-fixed font-headline-md text-headline-md hover:bg-secondary-fixed/20 active:scale-95 transition-all neon-glow-cyan">₹100</button>
+<button onclick="presetDeposit(500)" class="py-md rounded-lg border border-secondary-fixed/30 text-secondary-fixed font-headline-md text-headline-md hover:bg-secondary-fixed/20 active:scale-95 transition-all neon-glow-cyan">₹500</button>
+<button onclick="presetDeposit(1000)" class="py-md rounded-lg border border-secondary-fixed/30 text-secondary-fixed font-headline-md text-headline-md hover:bg-secondary-fixed/20 active:scale-95 transition-all neon-glow-cyan">₹1000</button>
+<button onclick="presetDeposit(5000)" class="py-md rounded-lg border border-secondary-fixed/30 text-secondary-fixed font-headline-md text-headline-md hover:bg-secondary-fixed/20 active:scale-95 transition-all neon-glow-cyan">₹5000</button>
+</div>
+</div>
+<!-- Custom Input -->
+<div class="space-y-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Custom Amount</label>
+<div class="relative">
+<span class="absolute left-md top-1/2 -translate-y-1/2 font-headline-md text-headline-md text-secondary-fixed">₹</span>
+<input id="deposit-amount" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-md pl-xl pr-md text-headline-md focus:border-secondary-fixed focus:ring-1 focus:ring-secondary-fixed outline-none transition-all text-white" placeholder="Enter amount" type="number" value="500"/>
+</div>
+</div>
+<button onclick="executeDeposit()" class="w-full py-lg bg-secondary-fixed text-on-secondary-fixed font-headline-md text-headline-md rounded-lg hover:shadow-[0_0_20px_rgba(0,251,251,0.5)] active:scale-95 transition-all uppercase tracking-widest">
+                Proceed to Pay
+            </button>
+</section>
+
+<!-- Recent Transactions -->
+<section id="history-section" class="space-y-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-primary">Recent History</h2>
+<button onclick="showToast('Showing all transaction logs')" class="text-secondary-fixed font-label-md text-label-md">View All</button>
+</div>
+<div class="space-y-sm" id="tx-list">
+{% if transactions %}
+  {% for tx in transactions %}
+  <!-- Transaction Item -->
+  <div class="flex items-center justify-between p-md rounded-xl glass-panel {% if tx.status == 'Pending' %}opacity-85 border border-secondary-fixed/30{% endif %}">
+  <div class="flex items-center gap-md">
+  <div class="w-10 h-10 rounded-lg flex items-center justify-center 
+    {% if tx.type == 'deposit' or tx.type == 'refund' %}bg-primary/10 text-primary-fixed-dim
+    {% elif tx.type == 'game_win' %}bg-primary-container/20 text-primary-fixed-dim
+    {% elif tx.type == 'withdrawal' %}bg-error-container/20 text-on-error
+    {% else %}bg-surface-variant text-on-surface-variant{% endif %}">
+    <span class="material-symbols-outlined">
+      {% if tx.type == 'deposit' or tx.type == 'refund' %}add_circle
+      {% elif tx.type == 'game_win' %}emoji_events
+      {% elif tx.type == 'withdrawal' %}outbound
+      {% else %}sports_esports{% endif %}
+    </span>
+  </div>
+  <div>
+  <p class="font-label-md text-label-md text-on-surface">{{ tx.title }}</p>
+  <p class="font-label-sm text-label-sm text-on-surface-variant">{{ tx.time }}</p>
+  </div>
+  </div>
+  <div class="text-right">
+  <p class="font-headline-md text-headline-md 
+    {% if tx.amount > 0 %}text-primary-fixed-dim
+    {% else %}text-on-error{% endif %}">
+    {% if tx.amount > 0 %}+{% endif %}₹{{ "{:,.2f}".format(tx.amount) }}
+  </p>
+  <p class="font-label-sm text-label-sm 
+    {% if tx.status == 'Completed' %}text-primary/60
+    {% elif tx.status == 'Pending' %}text-secondary-fixed animate-pulse
+    {% else %}text-on-surface-variant{% endif %}">
+    {{ tx.status }}
+  </p>
+  </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="text-center p-lg glass-panel rounded-xl text-on-surface-variant italic">
+    No recent transactions found.
+  </div>
+{% endif %}
+</div>
+</section>
+</main>
+
+<!-- Withdrawal Modal Overlay -->
+<div id="withdraw-modal" class="fixed inset-0 z-50 flex items-center justify-center p-md bg-black/80 backdrop-blur-sm hidden">
+    <div class="w-full max-w-sm p-lg bg-surface-container border border-outline-variant rounded-xl shadow-2xl space-y-lg">
+        <div class="flex justify-between items-center">
+            <h3 class="font-headline-md text-headline-md text-primary">Request Withdrawal</h3>
+            <button onclick="closeWithdrawModal()" class="material-symbols-outlined text-on-surface-variant hover:text-white">close</button>
+        </div>
+        <p class="font-body-md text-body-md text-on-surface-variant">Withdraw funds safely to your verified UPI handle.</p>
+        <div class="space-y-xs">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">Amount (₹)</label>
+            <div class="relative">
+                <span class="absolute left-md top-1/2 -translate-y-1/2 font-headline-md text-headline-md text-secondary-fixed">₹</span>
+                <input id="withdraw-amount" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-md pl-xl pr-md text-headline-md focus:border-secondary-fixed focus:ring-1 focus:ring-secondary-fixed outline-none text-white" placeholder="Enter amount" type="number" value="500"/>
+            </div>
+        </div>
+        <button onclick="executeWithdraw()" class="w-full py-md bg-secondary-fixed text-on-secondary-fixed font-headline-md text-headline-md rounded-lg active:scale-95 transition-all uppercase tracking-widest">
+            Submit Request
+        </button>
+    </div>
+</div>
+
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-full bg-surface-container/90 dark:bg-surface-container/90 backdrop-blur-xl border-t border-outline-variant shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex justify-around items-center pt-xs pb-6 px-margin-mobile">
+<a href="/lobby" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a href="/game/stack" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<a href="/wallet" class="flex flex-col items-center justify-center text-primary fill-current relative after:content-[''] after:absolute after:-top-2 after:w-8 after:h-0.5 after:bg-primary after:shadow-[0_0_8px_#5ce201] active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<a href="/profile" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+
+<!-- Custom Toast Alert -->
+<div id="toast" class="toast">Action Complete!</div>
+
+<script>
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(() => { 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        function scrollToDeposit() {
+            document.getElementById('deposit-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToHistory() {
+            document.getElementById('history-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function presetDeposit(amount) {
+            document.getElementById('deposit-amount').value = amount;
+        }
+
+        function executeDeposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast("Please enter a valid amount!");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("amount", amount);
+
+            fetch('/api/deposit', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`Successfully deposited ₹${amount.toFixed(2)}`);
+                    updateLocalBalance(data.new_balance);
+                    setTimeout(() => { location.reload(); }, 1500);
+                } else {
+                    showToast(data.error || "Deposit failed");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Connection error");
+            });
+        }
+
+        function openWithdrawModal() {
+            document.getElementById('withdraw-modal').classList.remove('hidden');
+        }
+
+        function closeWithdrawModal() {
+            document.getElementById('withdraw-modal').classList.add('hidden');
+        }
+
+        function executeWithdraw() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast("Please enter a valid amount!");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("amount", amount);
+
+            fetch('/api/withdraw', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`Withdrawal request of ₹${amount.toFixed(2)} submitted!`);
+                    updateLocalBalance(data.new_balance);
+                    closeWithdrawModal();
+                    setTimeout(() => { location.reload(); }, 1500);
+                } else {
+                    showToast(data.error || "Withdrawal failed");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Connection error");
+            });
+        }
+
+        function updateLocalBalance(bal) {
+            const formatted = '₹' + bal.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('header-balance').innerText = formatted;
+            document.getElementById('card-balance').innerText = formatted;
+        }
+
+        // Micro-interaction for amount preset buttons
+        document.querySelectorAll('button.neon-glow-cyan').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.style.boxShadow = '0 0 25px rgba(0, 251, 251, 0.8)';
+                setTimeout(() => {
+                    btn.style.boxShadow = '';
+                }, 300);
+            });
+        });
+    </script>
+</body></html>

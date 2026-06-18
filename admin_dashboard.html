@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>1GO PLUS | Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.2);
+        }
+        .neon-border-cyan:focus-within {
+            box-shadow: 0 0 8px rgba(0, 251, 251, 0.4);
+            border-color: #00fbfb;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e1509;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3e4a36;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5ce201;
+        }
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            background: rgba(26, 34, 21, 0.8);
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1a2215;
+            color: #78ff32;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #5ce201;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 100px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+            transition: visibility 0s, opacity 0.5s linear;
+            opacity: 0;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#2f3729",
+                        "surface-container-low": "#161e11",
+                        "inverse-surface": "#dce6d1",
+                        "tertiary-container": "#f5d8ff",
+                        "outline": "#87957c",
+                        "tertiary-fixed-dim": "#e7b4ff",
+                        "on-surface-variant": "#bdcbb0",
+                        "secondary": "#ffffff",
+                        "on-secondary-container": "#007070",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#00fbfb",
+                        "on-tertiary-container": "#952ecc",
+                        "on-surface": "#dce6d1",
+                        "on-primary": "#113800",
+                        "primary-fixed-dim": "#5ce201",
+                        "outline-variant": "#3e4a36",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed-variant": "#7100a5",
+                        "inverse-primary": "#286c00",
+                        "on-primary-fixed": "#072100",
+                        "tertiary-fixed": "#f6d9ff",
+                        "error-container": "#93000a",
+                        "surface-tint": "#5ce201",
+                        "primary-fixed": "#7eff3d",
+                        "surface-variant": "#2f3729",
+                        "primary-container": "#78ff32",
+                        "surface-container": "#1a2215",
+                        "on-secondary-fixed-variant": "#004f4f",
+                        "surface-bright": "#333c2d",
+                        "background": "#0e1509",
+                        "on-primary-fixed-variant": "#1d5200",
+                        "surface-container-high": "#242c1f",
+                        "error": "#ffb4ab",
+                        "on-secondary-fixed": "#002020",
+                        "primary": "#fefff6",
+                        "surface-container-lowest": "#091005",
+                        "inverse-on-surface": "#2b3325",
+                        "on-secondary": "#003737",
+                        "surface": "#0e1509",
+                        "tertiary": "#fffeff",
+                        "on-primary-container": "#2b7300",
+                        "on-background": "#dce6d1",
+                        "surface-dim": "#0e1509",
+                        "on-tertiary": "#500075",
+                        "secondary-container": "#00fbfb",
+                        "secondary-fixed-dim": "#00dddd",
+                        "on-tertiary-fixed": "#300049"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "8px",
+                        "md": "16px",
+                        "gutter": "16px",
+                        "margin-mobile": "20px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "sm": "12px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Space Mono"],
+                        "label-sm": ["Space Mono"],
+                        "headline-md": ["Space Mono"],
+                        "headline-lg": ["Space Mono"],
+                        "body-lg": ["Inter"],
+                        "headline-lg-mobile": ["Space Mono"],
+                        "body-md": ["Inter"],
+                        "label-md": ["Space Mono"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                        "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-primary-fixed-dim selection:text-on-primary">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-md border-b border-outline-variant shadow-[0_0_15px_rgba(92,226,1,0.2)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-md">
+<a href="/lobby" class="font-display-lg text-headline-lg-mobile text-primary tracking-tighter italic">1GO PLUS</a>
+<span class="bg-primary-container text-on-primary-container px-2 py-0.5 rounded text-[10px] font-bold tracking-widest uppercase">Admin</span>
+</div>
+<div class="flex items-center gap-lg">
+<div class="hidden md:flex items-center gap-md text-on-surface-variant font-label-md">
+<a href="/lobby" class="hover:text-primary cursor-pointer transition-transform active:scale-95">Lobby</a>
+<a href="/profile" class="hover:text-primary cursor-pointer transition-transform active:scale-95">Profile</a>
+<span class="text-primary cursor-pointer transition-transform active:scale-95">Admin Panel</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-primary font-display-lg text-headline-lg-mobile" id="admin-balance-display">₹{{ "{:,.2f}".format(admin.balance) }}</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" src="{{ admin.avatar }}" alt="avatar"/>
+</div>
+</div>
+</div>
+</header>
+
+<main class="pt-24 pb-32 px-margin-mobile max-w-7xl mx-auto space-y-lg">
+<!-- Platform Metrics Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Revenue Card -->
+<div class="relative overflow-hidden p-md bg-surface-container rounded-xl border border-outline-variant hover:shadow-[0_0_15px_rgba(92,226,1,0.1)] transition-all">
+<div class="relative z-10 flex flex-col gap-base">
+<span class="text-on-surface-variant font-label-sm uppercase tracking-widest">Total Revenue (24h)</span>
+<h2 class="font-display-lg text-display-lg text-primary-fixed-dim" id="revenue-display">₹{{ "{:,.2f}".format(stats.revenue_24h) }}</h2>
+<div class="flex items-center gap-xs text-primary text-label-sm">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span>+12.4% vs yesterday</span>
+</div>
+</div>
+</div>
+<!-- Active Players Card -->
+<div class="p-md bg-surface-container rounded-xl border border-outline-variant hover:shadow-[0_0_15px_rgba(0,251,251,0.1)] transition-all">
+<div class="flex flex-col gap-base">
+<span class="text-on-surface-variant font-label-sm uppercase tracking-widest">Active Players</span>
+<h2 class="font-display-lg text-display-lg text-secondary-fixed">{{ stats.active_players }}</h2>
+<div class="flex items-center gap-xs text-secondary-fixed text-label-sm">
+<span class="material-symbols-outlined text-[16px]">group</span>
+<span>1,240 currently in-game</span>
+</div>
+</div>
+</div>
+<!-- Top Winner Card -->
+<div class="p-md bg-surface-container rounded-xl border border-outline-variant hover:shadow-[0_0_15px_rgba(231,180,255,0.1)] transition-all relative overflow-hidden">
+<div class="flex flex-col gap-base">
+<span class="text-on-surface-variant font-label-sm uppercase tracking-widest">Largest Payout</span>
+<h2 class="font-display-lg text-display-lg text-tertiary-fixed-dim" id="payout-display">₹{{ "{:,.2f}".format(stats.largest_payout) }}</h2>
+<div class="flex items-center gap-xs text-on-surface text-label-sm">
+<span class="material-symbols-outlined text-[16px]">emoji_events</span>
+<span class="font-bold">Player: {{ stats.largest_payout_user }}</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Main Dashboard Layout: 2 Columns -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- User Management Table (Left 2/3) -->
+<section class="lg:col-span-2 space-y-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-primary">User Management</h3>
+<div class="relative w-64 group">
+<input onkeyup="filterUsers(this.value)" class="w-full bg-surface-container-low border border-outline-variant rounded-full py-2 px-10 text-label-sm focus:border-secondary-fixed focus:ring-0 transition-all outline-none text-white" placeholder="Search Users..." type="text"/>
+<span class="material-symbols-outlined absolute left-3 top-2 text-on-surface-variant group-focus-within:text-secondary-fixed">search</span>
+</div>
+</div>
+<div class="overflow-hidden bg-surface-container rounded-xl border border-outline-variant">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-highest/50 border-b border-outline-variant">
+<th class="p-md font-label-md text-on-surface-variant">User</th>
+<th class="p-md font-label-md text-on-surface-variant">Status</th>
+<th class="p-md font-label-md text-on-surface-variant">Balance</th>
+<th class="p-md font-label-md text-on-surface-variant">Win Rate</th>
+<th class="p-md font-label-md text-on-surface-variant text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30" id="user-rows">
+{% if users %}
+  {% for u in users %}
+  <tr class="hover:bg-surface-container-high/50 transition-colors user-row-item" data-username="{{ u.username | lower }}">
+  <td class="p-md">
+  <div class="flex items-center gap-sm">
+  <div class="w-8 h-8 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary-fixed-dim text-[12px] font-bold">
+    {{ u.username[:2].upper() }}
+  </div>
+  <div>
+  <div class="font-bold text-on-surface">{{ u.username }}</div>
+  <div class="text-[10px] text-on-surface-variant uppercase tracking-tighter">ROLE: {{ u.role }}</div>
+  </div>
+  </div>
+  </td>
+  <td class="p-md">
+  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-container/10 text-primary-fixed-dim text-[10px] font-bold border border-primary-fixed-dim/30 uppercase">
+    {% if u.verified %}Verified{% else %}Guest{% endif %}
+  </span>
+  </td>
+  <td class="p-md font-display-lg text-label-md">₹{{ "{:,.2f}".format(u.balance) }}</td>
+  <td class="p-md text-on-surface-variant text-[12px]">{{ u.win_rate }}%</td>
+  <td class="p-md text-right">
+  <button onclick="showToast('Configurations for {{ u.username }} locked.')" class="p-2 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+  </td>
+  </tr>
+  {% endfor %}
+{% endif %}
+</tbody>
+</table>
+<div class="p-md bg-surface-container-low/50 flex items-center justify-between">
+<span class="text-label-sm text-on-surface-variant">Active Gaming Logs Registered</span>
+<div class="flex gap-xs">
+<button onclick="showToast('Already showing page 1')" class="px-3 py-1 bg-surface-container-highest border border-outline-variant text-[12px] font-bold text-on-surface-variant active:scale-95 transition-all">Prev</button>
+<button onclick="showToast('Already showing all rows')" class="px-3 py-1 bg-primary text-[12px] font-bold text-on-primary active:scale-95 transition-all shadow-[0_0_10px_#5ce201]">Next</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Transaction Queue (Right 1/3) -->
+<aside class="space-y-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-secondary-fixed">Pending Approval</h3>
+<span class="bg-error-container text-on-error-container px-2 py-1 rounded-full text-[10px] font-bold {% if pending_approvals %}animate-pulse{% endif %}" id="queue-badge">
+    {{ pending_approvals | length }} ACTION REQUIRED
+</span>
+</div>
+<div class="space-y-gutter" id="pending-list">
+{% if pending_approvals %}
+  {% for p in pending_approvals %}
+  <!-- Tx Card -->
+  <div class="p-md bg-surface-container-high rounded-xl border border-outline-variant flex flex-col gap-sm group hover:border-primary-fixed-dim transition-colors relative" id="card-{{ p.id }}">
+  <div class="flex justify-between items-start">
+  <div>
+  <span class="{% if p.type == 'WITHDRAWAL' %}text-primary-fixed-dim{% else %}text-secondary-fixed{% endif %} font-bold text-label-sm">{{ p.type }}</span>
+  <h4 class="font-bold text-on-surface">{{ p.username }}</h4>
+  </div>
+  <span class="font-display-lg text-headline-md text-primary">₹{{ "{:,.2f}".format(p.amount) }}</span>
+  </div>
+  <div class="flex items-center gap-xs text-[11px] text-on-surface-variant italic">
+  <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
+  <span>{{ p.method }}</span>
+  </div>
+  <div class="grid grid-cols-2 gap-xs pt-xs">
+  <button onclick="declineTx('{{ p.id }}')" class="py-2 bg-error-container/20 text-error border border-error/30 text-[11px] font-bold uppercase rounded active:scale-95 transition-all">Decline</button>
+  <button onclick="approveTx('{{ p.id }}')" class="py-2 bg-primary text-on-primary text-[11px] font-bold uppercase rounded active:scale-95 transition-all shadow-[0_0_8px_rgba(92,226,1,0.3)]">Approve</button>
+  </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="p-lg bg-surface-container rounded-xl border border-dashed border-outline-variant text-center text-on-surface-variant italic">
+    No pending approvals in queue.
+  </div>
+{% endif %}
+</div>
+</aside>
+</div>
+
+<!-- System Activity Log (Bento Style) -->
+<section class="bg-surface-container rounded-xl border border-outline-variant p-lg relative overflow-hidden">
+<div class="flex items-center justify-between mb-md relative z-10">
+<h3 class="font-headline-md text-headline-md text-primary">Live Activity Stream</h3>
+<div class="flex gap-sm">
+<div class="w-2 h-2 rounded-full bg-primary animate-ping"></div>
+<span class="text-[10px] text-on-surface-variant uppercase tracking-widest font-bold">Synchronized</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md relative z-10">
+<div class="p-sm bg-surface-container-high border border-outline-variant/50 rounded-lg flex gap-sm items-start">
+<span class="material-symbols-outlined text-primary-fixed-dim">verified_user</span>
+<div>
+<p class="text-[12px] font-bold">Player login successful</p>
+<p class="text-[10px] text-on-surface-variant">User: kage_01 • IP: 192.168.1.1</p>
+</div>
+</div>
+<div class="p-sm bg-surface-container-high border border-outline-variant/50 rounded-lg flex gap-sm items-start">
+<span class="material-symbols-outlined text-secondary-fixed">casino</span>
+<div>
+<p class="text-[12px] font-bold">Big win triggered</p>
+<p class="text-[10px] text-on-surface-variant">User: z-mod • Game: Stack • +$500</p>
+</div>
+</div>
+<div class="p-sm bg-surface-container-high border border-outline-variant/50 rounded-lg flex gap-sm items-start">
+<span class="material-symbols-outlined text-error">warning</span>
+<div>
+<p class="text-[12px] font-bold">Multi-acc detected</p>
+<p class="text-[10px] text-on-surface-variant">User: j.smith_fake • Auto-flagged</p>
+</div>
+</div>
+<div class="p-sm bg-surface-container-high border border-outline-variant/50 rounded-lg flex gap-sm items-start">
+<span class="material-symbols-outlined text-tertiary-fixed-dim">mail</span>
+<div>
+<p class="text-[12px] font-bold">Support ticket #1022</p>
+<p class="text-[10px] text-on-surface-variant">Topic: KYC Verification help</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 rounded-t-full bg-surface-container/90 backdrop-blur-xl border-t border-outline-variant shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex justify-around items-center pt-xs pb-safe px-margin-mobile">
+<a href="/lobby" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a href="/game/stack" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<a href="/wallet" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<a href="/profile" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+
+<!-- Custom Toast Alert -->
+<div id="toast" class="toast">Action Complete!</div>
+
+<script>
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(() => { 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        function approveTx(txId) {
+            fetch(`/api/admin/approve/${txId}`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast("Transaction approved successfully!");
+                    setTimeout(() => { location.reload(); }, 1200);
+                } else {
+                    showToast(data.error || "Failed to approve");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Connection error");
+            });
+        }
+
+        function declineTx(txId) {
+            fetch(`/api/admin/decline/${txId}`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast("Transaction declined and user refunded!");
+                    setTimeout(() => { location.reload(); }, 1200);
+                } else {
+                    showToast(data.error || "Failed to decline");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Connection error");
+            });
+        }
+
+        function filterUsers(query) {
+            const term = query.toLowerCase().trim();
+            document.querySelectorAll('.user-row-item').forEach(row => {
+                const username = row.getAttribute('data-username');
+                if (username.includes(term)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Live revenue simulator
+        const revEl = document.getElementById('revenue-display');
+        let baseRev = parseFloat('{{ stats.revenue_24h }}');
+        setInterval(() => {
+            const fluctuation = (Math.random() - 0.45) * 40;
+            baseRev += fluctuation;
+            if (revEl) {
+                revEl.innerText = '₹' + baseRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        }, 4000);
+    </script>
+</body></html>

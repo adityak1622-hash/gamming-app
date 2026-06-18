@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>1GO PLUS | Gaming Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .neon-glow-lime {
+            filter: drop-shadow(0 0 8px rgba(92, 226, 1, 0.6));
+        }
+        .neon-border-cyan {
+            box-shadow: inset 0 0 4px rgba(0, 251, 251, 0.4), 0 0 8px rgba(0, 251, 251, 0.2);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-ticker {
+            animation: ticker 20s linear infinite;
+        }
+        body {
+            background-color: #0e1509;
+            color: #dce6d1;
+            overflow-x: hidden;
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1a2215;
+            color: #78ff32;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #5ce201;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 100px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(92, 226, 1, 0.4);
+            transition: visibility 0s, opacity 0.5s linear;
+            opacity: 0;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#2f3729",
+                      "surface-container-low": "#161e11",
+                      "inverse-surface": "#dce6d1",
+                      "tertiary-container": "#f5d8ff",
+                      "outline": "#87957c",
+                      "tertiary-fixed-dim": "#e7b4ff",
+                      "on-surface-variant": "#bdcbb0",
+                      "secondary": "#ffffff",
+                      "on-secondary-container": "#007070",
+                      "on-error-container": "#ffdad6",
+                      "secondary-fixed": "#00fbfb",
+                      "on-tertiary-container": "#952ecc",
+                      "on-surface": "#dce6d1",
+                      "on-primary": "#113800",
+                      "primary-fixed-dim": "#5ce201",
+                      "outline-variant": "#3e4a36",
+                      "on-error": "#690005",
+                      "on-tertiary-fixed-variant": "#7100a5",
+                      "inverse-primary": "#286c00",
+                      "on-primary-fixed": "#072100",
+                      "tertiary-fixed": "#f6d9ff",
+                      "error-container": "#93000a",
+                      "surface-tint": "#5ce201",
+                      "primary-fixed": "#7eff3d",
+                      "surface-variant": "#2f3729",
+                      "primary-container": "#78ff32",
+                      "surface-container": "#1a2215",
+                      "on-secondary-fixed-variant": "#004f4f",
+                      "surface-bright": "#333c2d",
+                      "background": "#0e1509",
+                      "on-primary-fixed-variant": "#1d5200",
+                      "surface-container-high": "#242c1f",
+                      "error": "#ffb4ab",
+                      "on-secondary-fixed": "#002020",
+                      "primary": "#fefff6",
+                      "surface-container-lowest": "#091005",
+                      "inverse-on-surface": "#2b3325",
+                      "on-secondary": "#003737",
+                      "surface": "#0e1509",
+                      "tertiary": "#fffeff",
+                      "on-primary-container": "#2b7300",
+                      "on-background": "#dce6d1",
+                      "surface-dim": "#0e1509",
+                      "on-tertiary": "#500075",
+                      "secondary-container": "#00fbfb",
+                      "secondary-fixed-dim": "#00dddd",
+                      "on-tertiary-fixed": "#300049"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xs": "8px",
+                      "md": "16px",
+                      "gutter": "16px",
+                      "margin-mobile": "20px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "sm": "12px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Space Mono"],
+                      "label-sm": ["Space Mono"],
+                      "headline-md": ["Space Mono"],
+                      "headline-lg": ["Space Mono"],
+                      "body-lg": ["Inter"],
+                      "headline-lg-mobile": ["Space Mono"],
+                      "body-md": ["Inter"],
+                      "label-md": ["Space Mono"]
+              },
+              "fontSize": {
+                      "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                      "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                      "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+      </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col font-body-md pb-32">
+<!-- Top App Bar -->
+<header class="bg-surface/80 dark:bg-surface/80 backdrop-blur-md text-primary font-display-lg text-headline-lg-mobile fixed top-0 w-full z-50 border-b border-outline-variant shadow-[0_0_15px_rgba(92,226,1,0.2)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-xs">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary-fixed-dim">
+<img class="w-full h-full object-cover" src="{{ user.avatar }}" alt="avatar"/>
+</div>
+<span class="font-display-lg text-headline-lg-mobile text-primary tracking-tighter italic">1GO PLUS</span>
+</div>
+<a href="/wallet" class="flex items-center gap-xs active:scale-95 transition-transform cursor-pointer">
+<span class="material-symbols-outlined text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<span class="font-label-md text-label-md text-primary">₹{{ "{:,.2f}".format(user.balance) }}</span>
+</a>
+</header>
+<main class="mt-16 flex-grow flex flex-col gap-lg px-margin-mobile pt-lg">
+<!-- Hero Banner -->
+<section class="relative rounded-xl overflow-hidden min-h-[180px] flex items-center p-lg group cursor-pointer border border-outline-variant shadow-[0_0_20px_rgba(92,226,1,0.1)] bg-surface-container-high">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-gradient-to-r from-background via-background/40 to-transparent"></div>
+</div>
+<div class="relative z-10 max-w-[65%] flex flex-col gap-base">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary">₹500 Welcome Bonus</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Claim your starter pack and jump into the arena now.</p>
+<button onclick="showToast('Welcome Bonus applied! Head to games or check your wallet.')" class="mt-sm bg-primary-fixed-dim text-on-primary font-label-md text-label-md px-lg py-sm rounded-full w-fit hover:opacity-80 active:scale-95 transition-all neon-glow-lime">CLAIM NOW</button>
+</div>
+</section>
+<!-- Stats Bar -->
+<section class="grid grid-cols-3 gap-xs">
+<div class="glass-card rounded-xl p-sm flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Balance</span>
+<span class="font-headline-md text-headline-md text-primary">₹{{ "{:,.0f}".format(user.balance) }}</span>
+</div>
+<div class="glass-card rounded-xl p-sm flex flex-col items-center justify-center text-center border-primary-fixed-dim/30">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Winnings</span>
+<span class="font-headline-md text-headline-md text-primary-fixed-dim">₹{{ "{:,.0f}".format(user.winnings) }}</span>
+</div>
+<div class="glass-card rounded-xl p-sm flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Streak</span>
+<div class="flex items-center gap-base">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-headline-md text-headline-md text-primary">7-day</span>
+</div>
+</div>
+</section>
+<!-- Game Lobby Grid -->
+<section class="flex flex-col gap-md">
+<div class="flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md text-primary">Game Lobby</h3>
+<span class="font-label-sm text-label-sm text-primary-fixed-dim underline decoration-primary-fixed-dim/30 cursor-pointer" onclick="showToast('All available games are in the list below.')">View All</span>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<!-- Stack -->
+<a href="/game/stack" class="glass-card rounded-xl overflow-hidden flex flex-col group active:scale-95 transition-transform cursor-pointer">
+<div class="h-28 relative">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHRDMvYVPbecPF4K_bJPSwNGrzlR7RQm9SL8STTsWnHFRRDocmREaZO3I1O6zalsMwRb1mWlie4T40kaQ5Qn6gLLIkznr2A4gztt7JLSpp2A4utAzbqDpcABsNyUixwPCZJd4hLsCJdoa3-kX7-heMUw5Yq21aHDCcj2AjCLPEJhDjrnNqWtOVCSDMgGW4Fp9Ua9Hyz3pHWXL7ikQNrDUuaQ0cjr7snZsdyC__qIU5DZvkDhAQ7Rw41c10gnitnI6I642ul7GjaHsC" alt="Stack"/>
+<div class="absolute bottom-2 left-2 bg-background/80 backdrop-blur-md rounded-full px-xs py-0.5 flex items-center gap-base">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<span class="font-label-sm text-[10px] text-on-surface">2,450 playing</span>
+</div>
+</div>
+<div class="p-sm">
+<span class="font-label-md text-label-md text-primary group-hover:text-primary-fixed-dim transition-colors">Stack</span>
+</div>
+</a>
+<!-- Spin Win -->
+<a href="/game/spinwin" class="glass-card rounded-xl overflow-hidden flex flex-col group active:scale-95 transition-transform cursor-pointer">
+<div class="h-28 relative">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AP1WRLvec1Nq1Fz2YD8lVBiUsyGWKv2pDQWASE3rPxlYA1Npk2BkeyYh1tEmgFmfrETMS2IJSkkNGV8qxSOAC2O5jjJ3-pxoQYZKJdsWffErGdSALRKVvpYu9fRMqIoBbNsw1_NjyW-BKSXPXTcL5B6EihixTIj70nqJ3PstDYOWLlRAs6vNEcz2j_vyw3NjLKxkAY3BSrvtYQzQGr6pz4bA0nHFVR2nykUg4zRV2pas0P3a3WZaMx0XqWzODQI" alt="Spin Win"/>
+<div class="absolute bottom-2 left-2 bg-background/80 backdrop-blur-md rounded-full px-xs py-0.5 flex items-center gap-base">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<span class="font-label-sm text-[10px] text-on-surface">1,820 playing</span>
+</div>
+</div>
+<div class="p-sm">
+<span class="font-label-md text-label-md text-primary group-hover:text-primary-fixed-dim transition-colors">Spin Win</span>
+</div>
+</a>
+<!-- Dice -->
+<a href="/game/dice" class="glass-card rounded-xl overflow-hidden flex flex-col group active:scale-95 transition-transform cursor-pointer">
+<div class="h-28 relative">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTz3eLOPpUKRaXdXwb0qfGOEHRCprLyBfT0DP7qBCcJHZtycAFGSRjXovV_RpW0u-bglX3BkQTxQ8W1qUEdk7zgQNkNWRjVCUL96Nwmz3jyj_NKVjhugH7oe0RaIdn2EJBs0erB2OuAy_lXTafNXoaA-FPUKSmVE-iW25sOpnb_WGZNFIep-HXLpzi0FYaIilYYo3fIFy_JFAr7Fk1yvfptPHrLz1GCuSzd2OzN0yooJAHOTK3CzVrgpPZ2EGqiegKmOLMhMvuv9wp" alt="Dice"/>
+<div class="absolute bottom-2 left-2 bg-background/80 backdrop-blur-md rounded-full px-xs py-0.5 flex items-center gap-base">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<span class="font-label-sm text-[10px] text-on-surface">940 playing</span>
+</div>
+</div>
+<div class="p-sm">
+<span class="font-label-md text-label-md text-primary group-hover:text-primary-fixed-dim transition-colors">Dice</span>
+</div>
+</a>
+<!-- Mines -->
+<a href="/game/mines" class="glass-card rounded-xl overflow-hidden flex flex-col group active:scale-95 transition-transform cursor-pointer">
+<div class="h-28 relative">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeOoHpzo6owoABYpZ904z_VSX1AyBJGmsbfXYpRvOzJx95KC-pk_iOsjtvyC1L51LqnUdHEUTNqbaapjpWM-_74B3aeV5jbI_sSnzRSXftrFwIZFUCP9FOCXpGAVURLlpepY4TjPcRpv-xvf5BCs7tsQldfKYp7ADYHj7gGaA3-x1at5OIzgJRDbwxQ6q-j9yg4VKmxcPcTWibI32TNpZ5anthqNegF9Y-UI3IuCMEUdSNDYLq0Sc7GVvLTMiF6JgRZ0rRc-_BiSmG" alt="Mines"/>
+<div class="absolute bottom-2 left-2 bg-background/80 backdrop-blur-md rounded-full px-xs py-0.5 flex items-center gap-base">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<span class="font-label-sm text-[10px] text-on-surface">3,110 playing</span>
+</div>
+</div>
+<div class="p-sm">
+<span class="font-label-md text-label-md text-primary group-hover:text-primary-fixed-dim transition-colors">Mines</span>
+</div>
+</a>
+</div>
+</section>
+<!-- Live Winners Ticker (Positioned above Nav) -->
+<section class="mt-md bg-surface-container-high/50 border-y border-outline-variant overflow-hidden py-xs">
+<div class="flex items-center gap-md animate-ticker whitespace-nowrap">
+<div class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Player_420 won ₹2,500 in Crash</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">KingGamer won ₹5,000 in Mines</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">LuckyShot won ₹1,200 in Dice</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Rider_X won ₹8,400 in Stack</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Nav Bar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-full bg-surface-container/90 dark:bg-surface-container/90 backdrop-blur-xl border-t border-outline-variant shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex justify-around items-center pt-xs pb-safe px-margin-mobile">
+<!-- Home (Active) -->
+<a class="flex flex-col items-center justify-center text-primary fill-current relative after:content-[''] after:absolute after:-top-2 after:w-8 after:h-0.5 after:bg-primary after:shadow-[0_0_8px_#5ce201] active:scale-110 transition-all duration-200" href="/lobby">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<!-- Games -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/game/stack">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm">Games</span>
+</a>
+<!-- Wallet -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/wallet">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</a>
+<!-- Profile -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary/80 active:scale-110 transition-all duration-200" href="/profile">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+
+<!-- Custom Toast Alert -->
+<div id="toast" class="toast">Coming Soon!</div>
+
+<script>
+        // Toast notification helper
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(() => { 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        // Micro-interaction for game cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('touchstart', () => {
+                card.classList.add('neon-border-cyan');
+            });
+            card.addEventListener('touchend', () => {
+                card.classList.remove('neon-border-cyan');
+            });
+        });
+    </script>
+</body></html>
